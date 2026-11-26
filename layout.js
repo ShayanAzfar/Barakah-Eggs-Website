@@ -1,0 +1,144 @@
+document.addEventListener("DOMContentLoaded", () => {
+    // 1. Reusable Header HTML
+    const headerHTML = `
+    <header class="header">
+        <!-- Top Green Bar -->
+        <div class="nav1">
+            <div class="promotion-container">
+                <span>100% Vegetarian Food</span>
+                <span class="barrier">|</span>
+                <span>No Antibiotics</span>
+                <span class="barrier">|</span>
+                <span>Fresh From Farm</span>
+                <span class="barrier">|</span>
+                <span>Hygienic &amp; Safe</span>
+            </div>
+
+            <div class="deliverying">
+                <span>Delivering In</span>
+                <div class="location-dropdown-container">
+                    <button class="location-pill" id="cityBtn">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span id="selectedCity">Karachi</span>
+                        <i class="fa-solid fa-angle-down"></i>
+                    </button>
+                    <ul class="city-dropdown-list hidden" id="cityList">
+                        <li>Faisalabad</li>
+                        <li>Islamabad/Rawalpindi</li>
+                        <li class="selected">Karachi</li>
+                        <li>Lahore</li>
+                        <li>Sialkot</li>
+                    </ul>
+                </div>
+                <a href="track-order.html" class="track-order">
+                    <i class="fa-solid fa-cube"></i> Track Order
+                </a>
+            </div>
+        </div>
+
+        <!-- Main White Navbar -->
+        <nav class="nav2">
+            <a href="index.html" class="logo">
+                <img src="https://images.squarespace-cdn.com/content/v1/6ae0017c94091f5f1c0a1871/c5ea5dd5-f4a8-4a49-8bf6-801257812812/sunrise+logo.png" alt="Fresh Eggs Logo">
+            </a>
+
+            <div class="links">
+                <a href="main.html" class="link">Home</a>
+                <a href="about.html" class="link">About</a>
+                <a href="benefits.html" class="link">Benefits</a>
+                <a href="certifications.html" class="link">Certifications</a>
+                <a href="availability.html" class="link">Availability</a>
+                <a href="shop.html" class="link">Shop</a>
+                <a href="contact.html" class="link">Contact</a>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn search-box" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button class="icon-btn" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></button>
+                <button class="icon-btn" aria-label="Account"><i class="fa-regular fa-user"></i></button>
+                <div class="cart-wrapper">
+                    <button class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i></button>
+                    <span class="cart-badge">1</span>
+                </div>
+                <a href="shop.html" class="order-now-btn">Order Now</a>
+            </div>
+        </nav>
+    </header>
+    `;
+
+    // 2. Reusable Footer & WhatsApp HTML
+    const footerHTML = `
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col brand-col">
+                <div class="footer-logos">
+                    <img src="https://images.squarespace-cdn.com/content/v1/6ae0017c94091f5f1c0a1871/c5ea5dd5-f4a8-4a49-8bf6-801257812812/sunrise+logo.png" alt="Fresh Eggs Logo">
+                </div>
+                <p class="footer-desc">
+                    We are committed to providing farm fresh, nutritious and high-quality eggs to your family every day.
+                </p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="main.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="shop.html">Shop</a></li>
+                    <li><a href="benefits.html">Benefits</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Customer Service</h3>
+                <ul>
+                    <li><a href="track-order.html">Track Order</a></li>
+                    <li><a href="return-policy.html">Return &amp; Refund Policy</a></li>
+                    <li><a href="terms.html">Terms &amp; Conditions</a></li>
+                    <li><a href="privacy.html">Privacy Policy</a></li>
+                    <li><a href="faqs.html">FAQs</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col newsletter-col">
+                <h3>Newsletter</h3>
+                <p>Subscribe to get updates on new products and exclusive offers.</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Enter your email" required>
+                    <button type="submit">Subscribe</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 | Fresh Eggs. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/923001234567?text=Hello%20Fresh%20Eggs!" class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+    `;
+
+    // 3. Inject Header & Footer into placeholders
+    const headerPlaceholder = document.getElementById("header-placeholder");
+    const footerPlaceholder = document.getElementById("footer-placeholder");
+
+    if (headerPlaceholder) headerPlaceholder.outerHTML = headerHTML;
+    if (footerPlaceholder) footerPlaceholder.outerHTML = footerHTML;
+
+    // 4. Automatically highlight the active page link in the navbar
+    const currentPage = window.location.pathname.split("/").pop() || "index.html";
+    document.querySelectorAll(".links .link").forEach(link => {
+        if (link.getAttribute("href") === currentPage) {
+            link.classList.add("active");
+        }
+    });
+});
