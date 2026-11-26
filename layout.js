@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         <!-- Main White Navbar -->
         <nav class="nav2">
-            <a href="index.html" class="logo">
+            <a href="main.html" class="logo">
                 <img src="https://images.squarespace-cdn.com/content/v1/6ae0017c94091f5f1c0a1871/c5ea5dd5-f4a8-4a49-8bf6-801257812812/sunrise+logo.png" alt="Fresh Eggs Logo">
             </a>
 
@@ -47,19 +47,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 <a href="about.html" class="link">About</a>
                 <a href="benefits.html" class="link">Benefits</a>
                 <a href="certifications.html" class="link">Certifications</a>
-                <a href="availability.html" class="link">Availability</a>
+                <!-- <a href="availability.html" class="link">Availability</a> -->
                 <a href="shop.html" class="link">Shop</a>
                 <a href="contact.html" class="link">Contact</a>
             </div>
 
             <div class="nav-actions">
-                <button class="icon-btn search-box" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <a href="shop.html" class="icon-btn search-box" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
                 <button class="icon-btn" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></button>
                 <button class="icon-btn" aria-label="Account"><i class="fa-regular fa-user"></i></button>
-                <div class="cart-wrapper">
+                <a href="cart.html"> <div class="cart-wrapper" id="cartToggleBtn">
                     <button class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i></button>
-                    <span class="cart-badge">1</span>
-                </div>
+                    <span class="cart-badge" id="cartCount">1</span>
+                </div> </a>
                 <a href="shop.html" class="order-now-btn">Order Now</a>
             </div>
         </nav>
@@ -135,10 +135,31 @@ document.addEventListener("DOMContentLoaded", () => {
     if (footerPlaceholder) footerPlaceholder.outerHTML = footerHTML;
 
     // 4. Automatically highlight the active page link in the navbar
-    const currentPage = window.location.pathname.split("/").pop() || "index.html";
+    const currentPage = window.location.pathname.split("/").pop() || "main.html";
     document.querySelectorAll(".links .link").forEach(link => {
         if (link.getAttribute("href") === currentPage) {
             link.classList.add("active");
         }
     });
+    const cityBtn = document.getElementById("cityBtn");
+    const cityList = document.getElementById("cityList");
+    const selectedCity = document.getElementById("selectedCity");
+
+    if (cityBtn && cityList) {
+        cityBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            cityList.classList.toggle("hidden");
+        });
+
+        cityList.querySelectorAll("li").forEach(item => {
+            item.addEventListener("click", () => {
+                cityList.querySelectorAll("li").forEach(li => li.classList.remove("selected"));
+                item.classList.add("selected");
+                selectedCity.textContent = item.textContent;
+                cityList.classList.add("hidden");
+            });
+        });
+
+        document.addEventListener("click", () => cityList.classList.add("hidden"));
+    }
 });
