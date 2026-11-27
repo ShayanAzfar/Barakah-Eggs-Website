@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initCouponSystem();
     initCheckoutSystem();
     initContactForm();
+    initProductDetailPage();
 });
 
 // ------------------------------------------
@@ -69,10 +70,10 @@ function updateCartBadge() {
 function initCartSystem() {
     updateCartBadge();
 
-    // Add to Cart from Main or Shop Pages
     document.addEventListener("click", (e) => {
         const addBtn = e.target.closest(".add-to-cart-btn, .shop-add-btn");
         if (!addBtn) return;
+        if (addBtn.tagName === "A") return;
 
         const card = addBtn.closest(".product-card, .shop-card");
         if (!card) return;
@@ -81,7 +82,7 @@ function initCartSystem() {
         const name = card.dataset.name || card.querySelector(".product-title, .shop-card-title")?.textContent.trim() || "Farm Fresh Eggs";
         const priceText = card.dataset.price || card.querySelector(".product-price, .shop-card-price")?.textContent.replace(/[^0-9]/g, "") || "467";
         const price = parseInt(priceText, 10);
-        const image = card.querySelector("img")?.src || "https://media.naheed.pk/catalog/product/cache/754dff3e738e3f57a8aa525bf976194b/1/2/1290246-rpl-1.jpg";
+        const image = card.querySelector("img")?.src || "imgs\\barakah eggs.png";
 
         let cart = getCart();
         const existing = cart.find(item => item.id === id);
@@ -106,7 +107,6 @@ function initCartSystem() {
         }
     });
 
-    // Cart Page Interactivity
     const cartContainer = document.getElementById("cartItemsContainer");
     if (cartContainer) {
         renderCartPage();
@@ -296,22 +296,18 @@ function initShopFiltersAndSort() {
             }
         });
 
-        // Sorting
         const sortVal = sortSelect ? sortSelect.value : "popular";
         cards.sort((a, b) => {
             const priceA = parseInt(a.dataset.price || 0, 10);
             const priceB = parseInt(b.dataset.price || 0, 10);
-            const ratingA = parseFloat(a.dataset.rating || 0);
-            const ratingB = parseFloat(b.dataset.rating || 0);
             const nameA = a.dataset.name || "";
             const nameB = b.dataset.name || "";
 
             if (sortVal === "price-asc") return priceA - priceB;
             if (sortVal === "price-desc") return priceB - priceA;
-            if (sortVal === "rating") return ratingB - ratingA;
             if (sortVal === "name-asc") return nameA.localeCompare(nameB);
             if (sortVal === "name-desc") return nameB.localeCompare(nameA);
-            return 0; // Default popular
+            return 0;
         });
 
         cards.forEach(card => grid.appendChild(card));
@@ -323,47 +319,8 @@ function initShopFiltersAndSort() {
 }
 
 // ------------------------------------------
-// 4. PRODUCT CATALOG & WISHLIST SYSTEM
+// 4. WISHLIST, CATALOG & PRODUCT PAGE SYSTEM
 // ------------------------------------------
-const PRODUCTS_CATALOG = {
-    "omega3-30": {
-        id: "omega3-30",
-        name: "Farm Fresh Omega3 | 30 Eggs Tray",
-        price: 1250,
-        image: "https://media.naheed.pk/catalog/product/cache/754dff3e738e3f57a8aa525bf976194b/1/2/1290246-rpl-1.jpg"
-    },
-    "omega3-12": {
-        id: "omega3-12",
-        name: "Farm Fresh Omega3 | 12 Eggs Pack",
-        price: 511,
-        image: "https://media.naheed.pk/catalog/product/cache/754dff3e738e3f57a8aa525bf976194b/1/2/1290246-rpl-1.jpg"
-    },
-    "golden-30": {
-        id: "golden-30",
-        name: "Farm Fresh Golden | 30 Eggs Tray",
-        price: 1130,
-        image: "https://media.naheed.pk/catalog/product/cache/754dff3e738e3f57a8aa525bf976194b/1/2/1290246-rpl-1.jpg"
-    },
-    "golden-12": {
-        id: "golden-12",
-        name: "Farm Fresh Golden | 12 Eggs Pack",
-        price: 467,
-        image: "https://media.naheed.pk/catalog/product/cache/754dff3e738e3f57a8aa525bf976194b/1/2/1290246-rpl-1.jpg"
-    },
-    "classic-30": {
-        id: "classic-30",
-        name: "Farm Fresh Classic | 30 Eggs Tray",
-        price: 853,
-        image: "https://media.naheed.pk/catalog/product/cache/754dff3e738e3f57a8aa525bf976194b/1/2/1290246-rpl-1.jpg"
-    },
-    "classic-12": {
-        id: "classic-12",
-        name: "Farm Fresh Classic | 12 Eggs Pack",
-        price: 353,
-        image: "https://media.naheed.pk/catalog/product/cache/754dff3e738e3f57a8aa525bf976194b/1/2/1290246-rpl-1.jpg"
-    }
-};
-
 function getWishlist() {
     try {
         return JSON.parse(localStorage.getItem("freshEggsWishlist")) || [];
@@ -374,46 +331,40 @@ function getWishlist() {
 
 function saveWishlist(wishlist) {
     localStorage.setItem("freshEggsWishlist", JSON.stringify(wishlist));
-    updateWishlistUI();
-}
-
-function updateWishlistUI() {
-    const wishlist = getWishlist();
-
-    // 1. Update Navbar Wishlist Badge
-    const wishBadge = document.getElementById("wishlistCount");
-    if (wishBadge) {
-        wishBadge.textContent = wishlist.length;
-        wishBadge.style.display = "flex";
-    }
-
-    // 2. Update Heart Icons on Shop / Main Cards
-    document.querySelectorAll(".shop-card, .product-card").forEach(card => {
-        const id = card.dataset.id;
-        const btn = card.querySelector(".wishlist-btn");
-        if (!btn) return;
-
-        if (wishlist.includes(id)) {
-            btn.classList.add("active");
-            btn.innerHTML = `<i class="fa-solid fa-heart" style="color: #e74c3c;"></i>`;
-        } else {
-            btn.classList.remove("active");
-            btn.innerHTML = `<i class="fa-regular fa-heart"></i>`;
-        }
-    });
-
-    // 3. Re-render Wishlist Page if we are currently on wishlist.html
+    updateWishlistBadge();
     if (document.getElementById("wishlistGrid")) {
         renderWishlistPage();
     }
 }
 
+function updateWishlistBadge() {
+    const wishlist = getWishlist();
+    document.querySelectorAll("#wishlistCount").forEach(badge => {
+        badge.textContent = wishlist.length;
+    });
+}
+
 function initWishlistSystem() {
-    updateWishlistUI();
+    updateWishlistBadge();
+
+    // Sync button states on shop/main pages
+    const wishlist = getWishlist();
+    document.querySelectorAll(".shop-card, .product-card").forEach(card => {
+        const id = card.dataset.id;
+        const wishBtn = card.querySelector(".wishlist-btn");
+        if (wishBtn && wishlist.includes(id)) {
+            wishBtn.classList.add("active");
+            const icon = wishBtn.querySelector("i");
+            if (icon) icon.className = "fa-solid fa-heart";
+        }
+    });
 
     document.addEventListener("click", (e) => {
         const wishBtn = e.target.closest(".wishlist-btn");
         if (!wishBtn) return;
+
+        e.preventDefault();
+        e.stopPropagation();
 
         const card = wishBtn.closest(".shop-card, .product-card");
         if (!card) return;
@@ -421,21 +372,32 @@ function initWishlistSystem() {
         const id = card.dataset.id;
         if (!id) return;
 
-        let wishlist = getWishlist();
-        if (wishlist.includes(id)) {
-            wishlist = wishlist.filter(item => item !== id);
+        let currentWishlist = getWishlist();
+        if (currentWishlist.includes(id)) {
+            currentWishlist = currentWishlist.filter(item => item !== id);
+            wishBtn.classList.remove("active");
+            const icon = wishBtn.querySelector("i");
+            if (icon) icon.className = "fa-regular fa-heart";
         } else {
-            wishlist.push(id);
+            currentWishlist.push(id);
+            wishBtn.classList.add("active");
+            const icon = wishBtn.querySelector("i");
+            if (icon) icon.className = "fa-solid fa-heart";
         }
 
-        saveWishlist(wishlist);
+        saveWishlist(currentWishlist);
     });
 
-    const clearWishBtn = document.getElementById("clearWishlistBtn");
-    if (clearWishBtn) {
-        clearWishBtn.addEventListener("click", () => {
-            saveWishlist([]);
-        });
+    if (document.getElementById("wishlistGrid")) {
+        renderWishlistPage();
+
+        const clearWishlistBtn = document.getElementById("clearWishlistBtn");
+        if (clearWishlistBtn) {
+            clearWishlistBtn.addEventListener("click", () => {
+                saveWishlist([]);
+                renderWishlistPage();
+            });
+        }
     }
 }
 
@@ -447,53 +409,255 @@ function renderWishlistPage() {
     const wishlist = getWishlist();
 
     if (wishlist.length === 0) {
+        grid.innerHTML = `<div style="padding: 40px; text-align: center; color: var(--text-muted); grid-column: 1 / -1;">Your wishlist is empty. <a href="shop.html" style="color: var(--green-primary); font-weight: 600;">Go shopping</a></div>`;
         if (clearBtn) clearBtn.style.display = "none";
-        grid.innerHTML = `
-            <div style="grid-column: 1 / -1; background: var(--white); border-radius: 16px; padding: 60px 20px; text-align: center; border: 1px solid var(--border-light);">
-                <i class="fa-regular fa-heart" style="font-size: 42px; color: var(--text-subtle); margin-bottom: 14px;"></i>
-                <h3 style="font-size: 1.2rem; color: var(--text-dark); margin-bottom: 6px;">Your wishlist is empty</h3>
-                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">Save your favorite farm fresh egg packs here for quick ordering later.</p>
-                <a href="shop.html" class="forest-pill-btn">Browse Shop</a>
-            </div>
-        `;
         return;
     }
 
-    if (clearBtn) clearBtn.style.display = "inline-block";
+    if (clearBtn) clearBtn.style.display = "block";
 
     let html = "";
     wishlist.forEach(id => {
         const product = PRODUCTS_CATALOG[id];
         if (!product) return;
+        const basePrice = product.options[0].price;
 
         html += `
-            <div class="shop-card" data-id="${product.id}" data-name="${product.name}" data-price="${product.price}">
-                <div class="shop-card-img">
-                    <button type="button" class="wishlist-btn active" aria-label="Remove from Wishlist" title="Remove from Wishlist">
-                        <i class="fa-solid fa-heart" style="color: #e74c3c;"></i>
-                    </button>
-                    <img src="${product.image}" alt="${product.name}">
-                </div>
-                <div class="shop-card-body">
-                    <h3 class="shop-card-title">${product.name}</h3>
-                    <span class="shop-card-price">Rs. ${product.price.toLocaleString()}</span>
-                    <button type="button" class="shop-add-btn">Add to Cart</button>
+        <div class="shop-card" data-id="${product.id}" data-price="${basePrice}">
+            <button type="button" class="wishlist-btn active" aria-label="Remove from wishlist">
+                <i class="fa-solid fa-heart"></i>
+            </button>
+            <a href="product.html?id=${product.id}" class="shop-card-img" style="text-decoration: none; display: block;">
+                <img src="${product.image}" alt="${product.name}">
+            </a>
+            <div class="shop-card-content">
+                <span class="shop-card-category">${product.category}</span>
+                <h3 class="shop-card-title"><a href="product.html?id=${product.id}" style="text-decoration: none; color: inherit;">${product.name}</a></h3>
+                <div class="shop-card-price">From Rs. ${basePrice.toLocaleString()}</div>
+                <div class="shop-card-actions">
+                    <a href="product.html?id=${product.id}" class="shop-add-btn" style="text-align: center; text-decoration: none;">View Options</a>
                 </div>
             </div>
-        `;
+        </div>`;
     });
 
     grid.innerHTML = html;
 }
 
+const PRODUCTS_CATALOG = {
+    "omega3": {
+        id: "omega3",
+        name: "Farm Fresh Omega3 Eggs",
+        description: "Rich in Omega-3 fatty acids, approximately 250mg per egg. Laid by hens fed on 100% vegetarian feed with no antibiotics or hormones.",
+        image: "imgs\\barakah eggs.png",
+        category: "omega3",
+        options: [
+            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 511, image: "imgs\\barakah 1 x 12 eggs.png" },
+            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 1250, image: "imgs\\barakah 1 x 30 eggs.png" },
+            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray", price: 15000, image: "imgs\\barakah 12 x 30 eggs.png" }
+        ]
+    },
+    "golden": {
+        id: "golden",
+        name: "Farm Fresh Golden Eggs",
+        description: "Nature's multivitamins packed with Vitamin A, D, E, and Selenium. Superior shell strength and premium quality taste.",
+        image: "imgs\\barakah eggs.png",
+        category: "golden",
+        options: [
+            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 467, image: "imgs\\barakah 1 x 12 eggs.png" },
+            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 1130, image: "imgs\\barakah 1 x 30 eggs.png" },
+            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray", price: 13560, image: "imgs\\barakah 12 x 30 eggs.png" }
+        ]
+    },
+    "classic": {
+        id: "classic",
+        name: "Farm Fresh Classic Eggs",
+        description: "Fresh, hygienic, and daily farm-laid eggs perfect for everyday family nutrition and baking needs.",
+        image: "imgs\\barakah eggs.png",
+        category: "classic",
+        options: [
+            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 353, image: "imgs\\barakah 1 x 12 eggs.png" },
+            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 853, image: "imgs\\barakah 1 x 30 eggs.png" },
+            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray", price: 10236, image: "imgs\\barakah 12 x 30 eggs.png" }
+        ]
+    }
+};
+
+function initProductDetailPage() {
+    const container = document.getElementById("productDetailContainer");
+    if (!container) return;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get("id") || "omega3";
+    const product = PRODUCTS_CATALOG[productId] || PRODUCTS_CATALOG["omega3"];
+
+    let selectedIndex = 0;
+    let quantity = 1;
+
+    const wishlist = getWishlist();
+    const isWishlisted = wishlist.includes(product.id);
+
+    // Each option card now displays the size AND the individual price underneath
+    const sizeCardsHtml = product.options.map((opt, idx) => `
+        <div class="pd-size-card ${idx === 0 ? "selected" : ""}" data-index="${idx}">
+            <span class="pd-size-check"><i class="fa-solid fa-check"></i></span>
+            <img src="${opt.image}" alt="${opt.size}">
+            <span class="pd-size-label">${opt.size}</span>
+            <span class="pd-size-price" style="font-size: 11px; color: var(--green-primary); font-weight: 600; margin-top: 2px;">Rs. ${opt.price.toLocaleString()}</span>
+        </div>
+    `).join("");
+
+    container.innerHTML = `
+        <div class="pd-image-box">
+            <button type="button" class="pd-wishlist-btn ${isWishlisted ? "active" : ""}" id="pdWishlistBtn" aria-label="Add to Wishlist">
+                <i class="${isWishlisted ? "fa-solid" : "fa-regular"} fa-heart"></i>
+            </button>
+            <img id="pdMainImage" src="${product.options[0].image}" alt="${product.name}">
+        </div>
+
+        <div class="pd-info-col">
+            <nav class="pd-breadcrumb">
+                <a href="main.html">Home</a> <span>/</span>
+                <a href="shop.html">Eggs</a> <span>/</span>
+                <span style="text-transform: capitalize;">${product.category} Eggs</span>
+            </nav>
+
+            <div class="pd-title-row">
+                <h1 id="pdProductTitle">${product.name} (${product.options[0].size})</h1>
+                <span class="pd-stock-badge"><i class="fa-solid fa-circle-check"></i> In Stock</span>
+            </div>
+
+            <div class="pd-price" id="pdUnitPrice">Rs. ${product.options[0].price.toLocaleString()}</div>
+
+            <div class="pd-size-cards" id="pdSizeCards">
+                ${sizeCardsHtml}
+            </div>
+
+            <div class="pd-description-box">
+                <div class="pd-desc-header" id="pdDescToggle">
+                    <span>Product Description</span>
+                    <i class="fa-solid fa-chevron-up" id="pdDescArrow"></i>
+                </div>
+                <div class="pd-desc-body" id="pdDescBody">
+                    <p style="margin-bottom: 6px;"><strong>Name:</strong> <span id="pdDescName">${product.name} (${product.options[0].size})</span></p>
+                    <p>${product.description}</p>
+                </div>
+            </div>
+
+            <div class="pd-purchase-bar">
+                <div class="pd-qty-group">
+                    <div class="qty-pill-control">
+                        <button type="button" class="qty-btn" id="pdMinusBtn" aria-label="Decrease quantity">&minus;</button>
+                        <span class="qty-value" id="pdQtyValue">1</span>
+                        <button type="button" class="qty-btn" id="pdPlusBtn" aria-label="Increase quantity">+</button>
+                    </div>
+                    <div class="pd-live-total">
+                        Total: <strong id="pdTotalPrice">Rs. ${product.options[0].price.toLocaleString()}</strong>
+                    </div>
+                </div>
+
+                <button type="button" id="addToCartDynamicBtn" class="pd-add-cart-btn">
+                    <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+    `;
+
+    function updateDisplay() {
+        const opt = product.options[selectedIndex];
+        const total = opt.price * quantity;
+
+        document.getElementById("pdProductTitle").textContent = `${product.name} (${opt.size})`;
+        document.getElementById("pdDescName").textContent = `${product.name} (${opt.size})`;
+        document.getElementById("pdUnitPrice").textContent = `Rs. ${opt.price.toLocaleString()}`;
+        document.getElementById("pdMainImage").src = opt.image;
+        document.getElementById("pdQtyValue").textContent = quantity;
+        document.getElementById("pdTotalPrice").textContent = `Rs. ${total.toLocaleString()}`;
+    }
+
+    const sizeCards = container.querySelectorAll(".pd-size-card");
+    sizeCards.forEach(card => {
+        card.addEventListener("click", () => {
+            sizeCards.forEach(c => c.classList.remove("selected"));
+            card.classList.add("selected");
+            selectedIndex = parseInt(card.dataset.index, 10);
+            updateDisplay();
+        });
+    });
+
+    document.getElementById("pdMinusBtn").addEventListener("click", () => {
+        if (quantity > 1) {
+            quantity -= 1;
+            updateDisplay();
+        }
+    });
+
+    document.getElementById("pdPlusBtn").addEventListener("click", () => {
+        quantity += 1;
+        updateDisplay();
+    });
+
+    const descToggle = document.getElementById("pdDescToggle");
+    const descBody = document.getElementById("pdDescBody");
+    const descArrow = document.getElementById("pdDescArrow");
+    descToggle.addEventListener("click", () => {
+        descBody.classList.toggle("hidden");
+        descArrow.classList.toggle("fa-chevron-up");
+        descArrow.classList.toggle("fa-chevron-down");
+    });
+
+    const pdWishBtn = document.getElementById("pdWishlistBtn");
+    pdWishBtn.addEventListener("click", () => {
+        let currentWishlist = getWishlist();
+        if (currentWishlist.includes(product.id)) {
+            currentWishlist = currentWishlist.filter(id => id !== product.id);
+            pdWishBtn.classList.remove("active");
+            pdWishBtn.querySelector("i").className = "fa-regular fa-heart";
+        } else {
+            currentWishlist.push(product.id);
+            pdWishBtn.classList.add("active");
+            pdWishBtn.querySelector("i").className = "fa-solid fa-heart";
+        }
+        saveWishlist(currentWishlist);
+    });
+
+    const addBtn = document.getElementById("addToCartDynamicBtn");
+    addBtn.addEventListener("click", () => {
+        const selectedOption = product.options[selectedIndex];
+        const cartItemId = `${product.id}-${selectedOption.size.toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
+
+        let cart = getCart();
+        const existing = cart.find(i => i.id === cartItemId);
+        if (existing) {
+            existing.quantity += quantity;
+        } else {
+            cart.push({
+                id: cartItemId,
+                name: `${product.name} | ${selectedOption.fullLabel}`,
+                price: selectedOption.price,
+                quantity: quantity,
+                image: selectedOption.image
+            });
+        }
+
+        saveCart(cart);
+
+        addBtn.innerHTML = `<i class="fa-solid fa-check"></i> Added (${quantity}) to Cart!`;
+        addBtn.style.backgroundColor = "var(--green-dark)";
+        setTimeout(() => {
+            addBtn.innerHTML = `<i class="fa-solid fa-cart-shopping"></i> Add to Cart`;
+            addBtn.style.backgroundColor = "";
+        }, 1500);
+    });
+}
+
 // ------------------------------------------
-// 5. COUPON VALIDATION SYSTEM (Extensible)
+// 5. COUPON VALIDATION SYSTEM
 // ------------------------------------------
 function initCouponSystem() {
-    // Valid coupons database (You can easily add more in the future)
     const validCoupons = {
-        "FRESH10": 0.10, // 10% discount
-        "EGG50": 0.05    // 5% discount
+        "FRESH10": 0.10,
+        "EGG50": 0.05
     };
 
     const applyBtn = document.getElementById("applyCouponBtn");
@@ -564,7 +728,6 @@ function initCheckoutSystem() {
     if (subtotalEl) subtotalEl.textContent = `Rs ${subtotal.toLocaleString()}`;
     if (totalEl) totalEl.textContent = `Rs ${finalTotal.toLocaleString()}`;
 
-    // Geolocation Pin Button
     const useLocationBtn = document.getElementById("useLocationBtn");
     const locationStatus = document.getElementById("locationPinStatus");
     if (useLocationBtn && locationStatus) {
@@ -589,7 +752,6 @@ function initCheckoutSystem() {
         });
     }
 
-    // Checkout Form Submission
     const checkoutForm = document.getElementById("checkoutForm");
     if (checkoutForm) {
         checkoutForm.addEventListener("submit", (e) => {
