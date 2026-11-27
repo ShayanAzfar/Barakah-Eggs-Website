@@ -1,4 +1,16 @@
 document.addEventListener("DOMContentLoaded", () => {
+    initLayout();
+});
+
+// Fallback if DOM is already loaded when script runs
+if (document.readyState === "complete" || document.readyState === "interactive") {
+    initLayout();
+}
+
+function initLayout() {
+    // Prevent duplicate injection if already loaded
+    if (document.querySelector(".header")) return;
+
     // 1. Reusable Header HTML
     const headerHTML = `
     <header class="header">
@@ -38,6 +50,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         <!-- Main White Navbar -->
         <nav class="nav2">
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
             <a href="main.html" class="logo">
                 <img src="https://images.squarespace-cdn.com/content/v1/6ae0017c94091f5f1c0a1871/c5ea5dd5-f4a8-4a49-8bf6-801257812812/sunrise+logo.png" alt="Fresh Eggs Logo">
             </a>
@@ -47,19 +63,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 <a href="about.html" class="link">About</a>
                 <a href="benefits.html" class="link">Benefits</a>
                 <a href="certifications.html" class="link">Certifications</a>
-                <!-- <a href="availability.html" class="link">Availability</a> -->
                 <a href="shop.html" class="link">Shop</a>
                 <a href="contact.html" class="link">Contact</a>
             </div>
 
             <div class="nav-actions">
                 <a href="shop.html" class="icon-btn search-box" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
-                <button class="icon-btn" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></button>
+                <a href="wishlist.html" class="cart-wrapper" aria-label="Wishlist" style="text-decoration: none;">
+                    <button type="button" class="icon-btn" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></button>
+                    <span class="cart-badge" id="wishlistCount" style="background-color: #e74c3c;">0</span>
+                </a>
                 <button class="icon-btn" aria-label="Account"><i class="fa-regular fa-user"></i></button>
-                <a href="cart.html"> <div class="cart-wrapper" id="cartToggleBtn">
-                    <button class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i></button>
-                    <span class="cart-badge" id="cartCount">1</span>
-                </div> </a>
+                <a href="cart.html">
+                    <div class="cart-wrapper" id="cartToggleBtn">
+                        <button class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i></button>
+                        <span class="cart-badge" id="cartCount">0</span>
+                    </div>
+                </a>
                 <a href="shop.html" class="order-now-btn">Order Now</a>
             </div>
         </nav>
@@ -134,13 +154,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (headerPlaceholder) headerPlaceholder.outerHTML = headerHTML;
     if (footerPlaceholder) footerPlaceholder.outerHTML = footerHTML;
 
-    // 4. Automatically highlight the active page link in the navbar
+    // 4. Highlight active page link in navbar
     const currentPage = window.location.pathname.split("/").pop() || "main.html";
     document.querySelectorAll(".links .link").forEach(link => {
         if (link.getAttribute("href") === currentPage) {
             link.classList.add("active");
         }
     });
+
+    // 5. City Selector Dropdown Logic
     const cityBtn = document.getElementById("cityBtn");
     const cityList = document.getElementById("cityList");
     const selectedCity = document.getElementById("selectedCity");
@@ -155,11 +177,36 @@ document.addEventListener("DOMContentLoaded", () => {
             item.addEventListener("click", () => {
                 cityList.querySelectorAll("li").forEach(li => li.classList.remove("selected"));
                 item.classList.add("selected");
-                selectedCity.textContent = item.textContent;
+                if (selectedCity) selectedCity.textContent = item.textContent;
                 cityList.classList.add("hidden");
             });
         });
 
         document.addEventListener("click", () => cityList.classList.add("hidden"));
     }
-});
+
+    // 6. Mobile Hamburger Menu Toggle Logic
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+    const navLinks = document.querySelector(".links");
+
+    if (hamburgerBtn && navLinks) {
+        hamburgerBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            navLinks.classList.toggle("active");
+            const icon = hamburgerBtn.querySelector("i");
+            if (icon) {
+                icon.classList.toggle("fa-bars");
+                icon.classList.toggle("fa-xmark");
+            }
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener("click", (e) => {
+            if (!navLinks.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+                navLinks.classList.remove("active");
+                const icon = hamburgerBtn.querySelector("i");
+                if (icon) icon.className = "fa-solid fa-bars";
+            }
+        });
+    }
+}
