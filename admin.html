@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Fresh Eggs</title>
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-shell {
+            width: 92%;
+            max-width: 1400px;
+            margin: 35px auto 70px auto;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+        .admin-sidebar {
+            background: var(--white);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 20px 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+        .admin-sidebar h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-dark);
+            padding: 0 8px 14px 8px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .admin-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .admin-nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-main);
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .admin-nav a:hover,
+        .admin-nav a.active {
+            background-color: var(--green-tint);
+            color: var(--green-primary);
+            font-weight: 600;
+        }
+        .admin-nav a.back-store {
+            margin-top: 12px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-light);
+            color: var(--text-muted);
+        }
+        .admin-card {
+            background: var(--white);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 28px 32px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+        }
+        .admin-card h2 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+        }
+        .admin-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 30px 0 14px 0;
+        }
+        .admin-variants-box {
+            grid-column: span 2;
+            border: 1px solid var(--border-light);
+            background-color: var(--bg-body);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+        .admin-variants-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .admin-variants-header label {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .admin-option-row {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr 2.4fr auto;
+            gap: 10px;
+            margin-top: 10px;
+            align-items: center;
+        }
+        .admin-option-row input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border-input);
+            border-radius: 8px;
+            font-size: 13px;
+            background: var(--white);
+        }
+        .admin-btn-primary {
+            background-color: var(--blue-primary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            padding: 11px 22px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .admin-btn-primary:hover {
+            background-color: var(--blue-hover);
+        }
+        .admin-btn-red {
+            background-color: var(--green-primary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .admin-btn-red:hover {
+            background-color: var(--green-dark);
+        }
+        .admin-btn-edit {
+            background-color: var(--orange-end);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 4px;
+        }
+        .admin-btn-del {
+            background-color: var(--green-primary);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+        .admin-table th {
+            text-align: left;
+            padding: 12px;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .admin-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+        .admin-thumb {
+            width: 46px;
+            height: 46px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: var(--white);
+        }
+        @media (max-width: 900px) {
+            .admin-shell { grid-template-columns: 1fr; }
+            .admin-variants-box { grid-column: span 1; }
+            .admin-option-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <h3>Admin Dashboard</h3>
+            <nav class="admin-nav">
+                <a href="#products-section" class="active" data-section="products-section"><i class="fa-solid fa-box"></i> Manage Products</a>
+                <a href="#categories-section" data-section="categories-section"><i class="fa-solid fa-list"></i> Categories</a>
+                <a href="#orders-section" data-section="orders-section"><i class="fa-solid fa-cart-shopping"></i> Customer Orders</a>
+                <a href="#messages-section" data-section="messages-section"><i class="fa-solid fa-envelope"></i> Contact Messages</a>
+                <a href="#newsletter-section" data-section="newsletter-section"><i class="fa-solid fa-users"></i> Newsletter List</a>
+                <a href="main.html" class="back-store"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
+            </nav>
+        </aside>
+
+        <main>
+            <section id="products-section" class="admin-card admin-section">
+                <h2 id="productFormHeading">Add &amp; Manage Products</h2>
+
+                <form id="productForm" class="checkout-grid-2">
+                    <div class="checkout-field">
+                        <label for="prodName">Product Name</label>
+                        <input type="text" id="prodName" placeholder="e.g. Farm Fresh Organic Eggs" required>
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="prodPrice">Base Price (PKR - 12 Pack)</label>
+                        <input type="number" id="prodPrice" placeholder="e.g. 450" required>
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="prodCategory">Select Category</label>
+                        <select id="prodCategory" required>
+                            <option value="55/56 grams Eggs">55/56 grams Eggs</option>
+                            <option value="58/59 grams Eggs">58/59 grams Eggs</option>
+                            <option value="61/62 grams Eggs">61/62 grams Eggs</option>
+                            <option value="Organic Eggs">Organic Eggs</option>
+                        </select>
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="prodImage">Product Image URL / File</label>
+                        <input type="text" id="prodImage" value="imgs/barakah eggs.png" required>
+                    </div>
+
+                    <div class="checkout-field" style="grid-column: span 2;">
+                        <label for="prodDesc">Description</label>
+                        <textarea id="prodDesc" rows="3" placeholder="Enter product description..." required></textarea>
+                    </div>
+
+                    <div class="admin-variants-box">
+                        <div class="admin-variants-header">
+                            <label>Pack Sizes / Variants (Optional)</label>
+                            <button type="button" id="addOptionRowBtn" class="admin-btn-red">+ Add Size / Option</button>
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-muted);">
+                            Leave empty to use the single Base Price above, or add custom options (e.g., "1 x 12", "Large", "30 Eggs Tray").
+                        </p>
+                        <div id="productOptionsContainer"></div>
+                    </div>
+
+                    <div style="grid-column: span 2; display: flex; gap: 10px; margin-top: 6px;">
+                        <button type="submit" id="saveProductBtn" class="admin-btn-primary">Save Product</button>
+                        <button type="button" id="cancelEditBtn" class="outline-pill-btn" style="display: none;">Cancel Edit</button>
+                    </div>
+                </form>
+
+                <h3>Existing Store Products</h3>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Base Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminProductsBody">
+                        <tr><td colspan="5">Loading products...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="categories-section" class="admin-card admin-section" style="display: none;">
+                <h2>Manage Categories</h2>
+                <div style="display: flex; gap: 10px; max-width: 480px; margin-bottom: 18px;">
+                    <input type="text" id="newCategoryInput" placeholder="New Category Name" style="flex: 1; padding: 10px 14px; border: 1px solid var(--border-input); border-radius: 10px;">
+                    <button type="button" id="addCategoryBtn" class="admin-btn-primary">Add Category</button>
+                </div>
+                <ul id="categoryDisplayList" style="list-style: disc; padding-left: 20px; color: var(--text-main); line-height: 2;">
+                    <li>55/56 grams Eggs</li>
+                    <li>58/59 grams Eggs</li>
+                    <li>61/62 grams Eggs</li>
+                    <li>Organic Eggs</li>
+                </ul>
+            </section>
+
+            <section id="orders-section" class="admin-card admin-section" style="display: none;">
+                <h2>Customer Orders</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Items &amp; Address</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminOrdersBody">
+                        <tr><td colspan="6">Loading orders...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="messages-section" class="admin-card admin-section" style="display: none;">
+                <h2>Contact Form Submissions</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email / Phone</th>
+                            <th>Subject</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminMessagesBody">
+                        <tr><td colspan="4">Loading messages...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="newsletter-section" class="admin-card admin-section" style="display: none;">
+                <h2>Newsletter Subscribers</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Email Address</th>
+                            <th>Subscribed Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminNewsletterBody">
+                        <tr><td colspan="2">Loading subscribers...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="layout.js"></script>
+    <script>
+        let editingProductId = null;
+        let productsCache = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            setupTabs();
+            setupVariantBuilder();
+            setupProductForm();
+            setupCategoryManager();
+            loadProducts();
+            loadOrders();
+            loadMessages();
+            loadSubscribers();
+        });
+
+        function setupTabs() {
+            const links = document.querySelectorAll(".admin-nav a[data-section]");
+            const sections = document.querySelectorAll(".admin-section");
+
+            links.forEach(link => {
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute("data-section");
+
+                    links.forEach(l => l.classList.remove("active"));
+                    link.classList.add("active");
+
+                    sections.forEach(sec => {
+                        sec.style.display = (sec.id === targetId) ? "block" : "none";
+                    });
+                });
+            });
+        }
+
+        function addOptionRow(size = "", price = "", image = "") {
+            const container = document.getElementById("productOptionsContainer");
+            const row = document.createElement("div");
+            row.className = "admin-option-row";
+
+            const sizeInput = document.createElement("input");
+            sizeInput.type = "text";
+            sizeInput.className = "opt-size";
+            sizeInput.placeholder = "Size (e.g. 1 x 12 or Large)";
+            sizeInput.value = size;
+            sizeInput.required = true;
+
+            const priceInput = document.createElement("input");
+            priceInput.type = "number";
+            priceInput.className = "opt-price";
+            priceInput.placeholder = "Price (PKR)";
+            priceInput.value = price;
+            priceInput.required = true;
+
+            const imgInput = document.createElement("input");
+            imgInput.type = "text";
+            imgInput.className = "opt-image";
+            imgInput.placeholder = "Image URL (optional)";
+            imgInput.value = image;
+
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "admin-btn-del";
+            removeBtn.textContent = "X";
+            removeBtn.addEventListener("click", () => row.remove());
+
+            row.append(sizeInput, priceInput, imgInput, removeBtn);
+            container.appendChild(row);
+        }
+
+        function setupVariantBuilder() {
+            document.getElementById("addOptionRowBtn").addEventListener("click", () => {
+                addOptionRow();
+            });
+        }
+
+        function collectOptions(defaultImage) {
+            const rows = document.querySelectorAll("#productOptionsContainer .admin-option-row");
+            const options = [];
+
+            rows.forEach(row => {
+                const size = row.querySelector(".opt-size").value.trim();
+                const price = Number(row.querySelector(".opt-price").value);
+                const image = row.querySelector(".opt-image").value.trim() || defaultImage;
+
+                if (size && !isNaN(price) && price > 0) {
+                    options.push({
+                        size: size,
+                        fullLabel: size,
+                        price: price,
+                        image: image
+                    });
+                }
+            });
+
+            return options;
+        }
+
+        function setupProductForm() {
+            const form = document.getElementById("productForm");
+            const cancelBtn = document.getElementById("cancelEditBtn");
+
+            cancelBtn.addEventListener("click", resetProductForm);
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const name = document.getElementById("prodName").value.trim();
+                const basePrice = Number(document.getElementById("prodPrice").value);
+                const category = document.getElementById("prodCategory").value;
+                const image = document.getElementById("prodImage").value.trim() || "imgs/barakah eggs.png";
+                const description = document.getElementById("prodDesc").value.trim();
+                const options = collectOptions(image);
+
+                const payload = {
+                    name: name,
+                    price: options.length > 0 ? options[0].price : basePrice,
+                    category: category,
+                    image: image,
+                    description: description,
+                    options: options
+                };
+
+                try {
+                    const url = editingProductId ? `/api/products/${editingProductId}` : "/api/products";
+                    const method = editingProductId ? "PUT" : "POST";
+
+                    const res = await fetch(url, {
+                        method: method,
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await res.json();
+                    if (result.success) {
+                        alert(editingProductId ? "Product updated successfully!" : "Product saved successfully!");
+                        resetProductForm();
+                        loadProducts();
+                    } else {
+                        alert("Error: " + (result.error || "Could not save product."));
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("Server connection error. Make sure node server.js is running.");
+                }
+            });
+        }
+
+        function resetProductForm() {
+            editingProductId = null;
+            document.getElementById("productForm").reset();
+            document.getElementById("prodImage").value = "imgs/barakah eggs.png";
+            document.getElementById("productOptionsContainer").innerHTML = "";
+            document.getElementById("productFormHeading").textContent = "Add & Manage Products";
+            document.getElementById("saveProductBtn").textContent = "Save Product";
+            document.getElementById("cancelEditBtn").style.display = "none";
+        }
+
+        async function loadProducts() {
+            const tbody = document.getElementById("adminProductsBody");
+            try {
+                const res = await fetch("/api/products");
+                productsCache = await res.json();
+
+                if (!Array.isArray(productsCache) || productsCache.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5">No products found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = "";
+                productsCache.forEach(prod => {
+                    const sizesText = (prod.options && prod.options.length > 0)
+                        ? prod.options.map(o => `${o.size} (Rs.${Number(o.price).toLocaleString()})`).join(", ")
+                        : `Standard (Rs.${Number(prod.price).toLocaleString()})`;
+
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><img src="${prod.image}" alt="${prod.name}" class="admin-thumb"></td>
+                        <td>
+                            <strong>${prod.name}</strong><br>
+                            <small style="color: var(--text-muted);">${sizesText}</small>
+                        </td>
+                        <td>${prod.category}</td>
+                        <td>Rs. ${Number(prod.price).toLocaleString()}</td>
+                        <td>
+                            <button type="button" class="admin-btn-edit">Edit</button>
+                            <button type="button" class="admin-btn-del">Delete</button>
+                        </td>
+                    `;
+
+                    tr.querySelector(".admin-btn-edit").addEventListener("click", () => startEditProduct(prod));
+                    tr.querySelector(".admin-btn-del").addEventListener("click", () => deleteProduct(prod._id));
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="5">Failed to load products. Make sure node server.js is running.</td></tr>';
+            }
+        }
+
+        function startEditProduct(prod) {
+            editingProductId = prod._id;
+
+            document.getElementById("productFormHeading").textContent = `Edit Product: ${prod.name}`;
+            document.getElementById("saveProductBtn").textContent = "Update Product";
+            document.getElementById("cancelEditBtn").style.display = "inline-flex";
+
+            document.getElementById("prodName").value = prod.name;
+            document.getElementById("prodPrice").value = prod.price;
+            document.getElementById("prodImage").value = prod.image;
+            document.getElementById("prodDesc").value = prod.description;
+
+            const catSelect = document.getElementById("prodCategory");
+            if (!Array.from(catSelect.options).some(opt => opt.value === prod.category)) {
+                catSelect.add(new Option(prod.category, prod.category));
+            }
+            catSelect.value = prod.category;
+
+            const container = document.getElementById("productOptionsContainer");
+            container.innerHTML = "";
+            if (prod.options && prod.options.length > 0) {
+                prod.options.forEach(opt => {
+                    addOptionRow(opt.size, opt.price, opt.image || "");
+                });
+            }
+
+            document.getElementById("products-section").scrollIntoView({ behavior: "smooth" });
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm("Are you sure you want to delete this product?")) return;
+            try {
+                const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+                const result = await res.json();
+                if (result.success) {
+                    loadProducts();
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Failed to delete product.");
+            }
+        }
+
+        function setupCategoryManager() {
+            const addBtn = document.getElementById("addCategoryBtn");
+            const input = document.getElementById("newCategoryInput");
+            const select = document.getElementById("prodCategory");
+            const list = document.getElementById("categoryDisplayList");
+
+            addBtn.addEventListener("click", () => {
+                const val = input.value.trim();
+                if (!val) return;
+
+                if (!Array.from(select.options).some(opt => opt.value === val)) {
+                    select.add(new Option(val, val, true, true));
+                    const li = document.createElement("li");
+                    li.textContent = val;
+                    list.appendChild(li);
+                }
+
+                input.value = "";
+                alert(`Category "${val}" added!`);
+            });
+        }
+
+        async function loadOrders() {
+            const tbody = document.getElementById("adminOrdersBody");
+            try {
+                const res = await fetch("/api/orders");
+                const orders = await res.json();
+
+                if (!Array.isArray(orders) || orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6">No orders yet.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = orders.map(o => `
+                    <tr>
+                        <td>#${o._id.slice(-6).toUpperCase()}</td>
+                        <td>
+                            <strong>${o.name || "N/A"}</strong><br>
+                            <small>${o.phone || ""}</small>
+                        </td>
+                        <td>
+                            ${(o.items || []).map(i => `${i.name} (&times;${i.quantity})`).join("<br>")}<br>
+                            <small style="color: var(--text-muted);">${o.area || ""} - ${o.address || ""}</small>
+                        </td>
+                        <td><strong>Rs. ${Number(o.totalAmount || 0).toLocaleString()}</strong></td>
+                        <td>${o.status || "Pending"}</td>
+                        <td>${new Date(o.date).toLocaleDateString()}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="6">Failed to load orders.</td></tr>';
+            }
+        }
+
+        async function loadMessages() {
+            const tbody = document.getElementById("adminMessagesBody");
+            try {
+                const res = await fetch("/api/contact");
+                const msgs = await res.json();
+
+                if (!Array.isArray(msgs) || msgs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4">No messages yet.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = msgs.map(m => `
+                    <tr>
+                        <td>${m.firstName || ""} ${m.lastName || ""}</td>
+                        <td>${m.email || ""}<br><small>${m.phone || ""}</small></td>
+                        <td>${m.subject || "-"}</td>
+                        <td>${m.message || ""}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="4">Failed to load messages.</td></tr>';
+            }
+        }
+
+        async function loadSubscribers() {
+            const tbody = document.getElementById("adminNewsletterBody");
+            try {
+                const res = await fetch("/api/newsletter");
+                const subs = await res.json();
+
+                if (!Array.isArray(subs) || subs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="2">No subscribers yet.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = subs.map(s => `
+                    <tr>
+                        <td>${s.email}</td>
+                        <td>${new Date(s.date).toLocaleDateString()}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="2">Failed to load subscribers.</td></tr>';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -16,12 +16,12 @@ function initLayout() {
     <header class="header">
         <div class="promo-ticker-bar">
             <div class="promo-ticker-track">
-                <span>🎉 Special Offer: Get free delivery on orders above Rs. 1000!</span>
-                <span>🔥 New Update: Fresh farm organic eggs now stocked daily.</span>
-                <span>⚡ Flash Sale: Use code EGG10 for 10% off your next purchase!</span>
-                <span>🎉 Special Offer: Get free delivery on orders above Rs. 1000!</span>
-                <span>🔥 New Update: Fresh farm organic eggs now stocked daily.</span>
-                <span>⚡ Flash Sale: Use code EGG10 for 10% off your next purchase!</span>
+                <span>Special Offer: Get free delivery on orders above Rs. 1000!</span>
+                <span>New Update: Fresh farm organic eggs now stocked daily.</span>
+                <span>Flash Sale: Use code EGG10 for 10% off your next purchase!</span>
+                <span>Special Offer: Get free delivery on orders above Rs. 1000!</span>
+                <span>New Update: Fresh farm organic eggs now stocked daily.</span>
+                <span>Flash Sale: Use code EGG10 for 10% off your next purchase!</span>
             </div>
         </div>
 
@@ -146,7 +146,7 @@ function initLayout() {
             <div class="footer-col newsletter-col">
                 <h3>Newsletter</h3>
                 <p>Subscribe to get updates on new products and exclusive offers.</p>
-                <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Thank you for subscribing!');">
+                <form class="newsletter-form">
                     <input type="email" placeholder="Enter your email" required>
                     <button type="submit">Subscribe</button>
                 </form>
@@ -169,6 +169,34 @@ function initLayout() {
 
     if (headerPlaceholder) headerPlaceholder.outerHTML = headerHTML;
     if (footerPlaceholder) footerPlaceholder.outerHTML = footerHTML;
+
+    // Newsletter Form Submission Logic (Attached after injection)
+    const newsletterForm = document.querySelector(".newsletter-form");
+    if (newsletterForm) {
+        newsletterForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const emailInput = newsletterForm.querySelector("input[type='email']");
+            const email = emailInput.value;
+
+            try {
+                const response = await fetch('/api/newsletter', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert("Thank you for subscribing!");
+                    emailInput.value = "";
+                } else {
+                    alert(result.error || "Subscription failed.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Server connection error.");
+            }
+        });
+    }
 
     // 4. Highlight active page link in navbar
     const currentPage = window.location.pathname.split("/").pop() || "main.html";

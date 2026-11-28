@@ -1,0 +1,263 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+app.use(express.static('.'));
+
+// 1. CONNECT TO MONGODB ATLAS
+const MONGO_URI = 'mongodb+srv://barakah_admin:O1tDZ7uRrFwwterR@cluster0.aotkvrx.mongodb.net/barakah-eggs?retryWrites=true&w=majority';
+
+mongoose.connect(MONGO_URI)
+    .then(async () => {
+        console.log('Connected to MongoDB Atlas successfully!');
+        await seedInitialProducts();
+    })
+    .catch((err) => console.error('MongoDB connection error:', err));
+
+
+// 2. DEFINE DATABASE SCHEMAS & MODELS
+
+const ContactSchema = new mongoose.Schema({
+    firstName: String,
+    lastName: String,
+    email: String,
+    phone: String,
+    subject: String,
+    message: String,
+    date: { type: Date, default: Date.now }
+});
+const Contact = mongoose.model('Contact', ContactSchema);
+
+const NewsletterSchema = new mongoose.Schema({
+    email: { type: String, required: true, unique: true },
+    date: { type: Date, default: Date.now }
+});
+const Newsletter = mongoose.model('Newsletter', NewsletterSchema);
+
+const OrderSchema = new mongoose.Schema({
+    name: String,
+    phone: String,
+    email: String,
+    area: String,
+    address: String,
+    items: Array,
+    totalAmount: Number,
+    status: { type: String, default: 'Pending' },
+    date: { type: Date, default: Date.now }
+});
+const Order = mongoose.model('Order', OrderSchema);
+
+// Product Schema
+const ProductSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    price: { type: Number, required: true },
+    category: { type: String, required: true },
+    image: { type: String, default: 'imgs/barakah eggs.png' },
+    description: { type: String, required: true },
+    options: { type: Array, default: [] },
+    date: { type: Date, default: Date.now }
+});
+const Product = mongoose.model('Product', ProductSchema);
+
+// Seed your 3 original products if the database is empty
+async function seedInitialProducts() {
+    const count = await Product.countDocuments();
+    if (count === 0) {
+        await Product.insertMany([
+            {
+                name: "Farm Fresh Eggs 55/56 grams",
+                price: 360,
+                category: "55/56 grams Eggs",
+                image: "imgs/barakah eggs.png",
+                description: "Standard farm fresh eggs sorted by size (55/56 grams, 21kg petti). Laid by healthy hens fed on 100% vegetarian feed with no antibiotics or hormones.",
+                options: [
+                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
+                    { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 880, image: "imgs/barakah 1 x 30 eggs.png" },
+                    { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 8800, image: "imgs/barakah 12 x 30 eggs.png" }
+                ]
+            },
+            {
+                name: "Farm Fresh Eggs 58/59 grams",
+                price: 360,
+                category: "58/59 grams Eggs",
+                image: "imgs/barakah eggs.png",
+                description: "Medium-large farm fresh eggs sorted by size (58/59 grams, 22kg petti) packed with natural nutrition and premium quality taste.",
+                options: [
+                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
+                    { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 900, image: "imgs/barakah 1 x 30 eggs.png" },
+                    { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9000, image: "imgs/barakah 12 x 30 eggs.png" }
+                ]
+            },
+            {
+                name: "Farm Fresh Eggs 61/62 grams",
+                price: 370,
+                category: "61/62 grams Eggs",
+                image: "imgs/barakah eggs.png",
+                description: "Large premium farm fresh eggs sorted by size (61/62 grams, 23kg petti) perfect for daily family nutrition and baking needs.",
+                options: [
+                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 370, image: "imgs/barakah 1 x 12 eggs.png" },
+                    { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 920, image: "imgs/barakah 1 x 30 eggs.png" },
+                    { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9200, image: "imgs/barakah 12 x 30 eggs.png" }
+                ]
+            }
+        ]);
+        console.log('Seeded initial products into MongoDB!');
+    }
+}
+
+
+// 3. PRODUCT MANAGEMENT ENDPOINTS (CRUD)
+
+// Get all products
+app.get('/api/products', async (req, res) => {
+    try {
+        const products = await Product.find().sort({ date: 1 });
+        res.json(products);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Add a new product
+// Add a new product
+app.post('/api/products', async (req, res) => {
+    try {
+        const { name, price, category, image, description, options } = req.body;
+        
+        // Use custom options if provided; otherwise default to a single standard option
+        const productOptions = (options && options.length > 0)
+            ? options.map(opt => ({
+                size: opt.size,
+                fullLabel: opt.fullLabel || opt.size,
+                price: Number(opt.price),
+                image: opt.image || image
+            }))
+            : [{ size: "Standard", fullLabel: "Standard Pack", price: Number(price), image }];
+
+        const newProduct = new Product({
+            name,
+            price: Number(productOptions[0].price), // Base price matches first option
+            category,
+            image,
+            description,
+            options: productOptions
+        });
+
+        await newProduct.save();
+        res.json({ success: true, product: newProduct });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Edit / Rename an existing product
+app.put('/api/products/:id', async (req, res) => {
+    try {
+        const { name, price, category, image, description, options } = req.body;
+        const product = await Product.findById(req.params.id);
+        if (!product) return res.status(404).json({ success: false, error: 'Product not found' });
+
+        product.name = name;
+        product.category = category;
+        product.image = image;
+        product.description = description;
+
+        if (options && options.length > 0) {
+            product.options = options.map(opt => ({
+                size: opt.size,
+                fullLabel: opt.fullLabel || opt.size,
+                price: Number(opt.price),
+                image: opt.image || image
+            }));
+            product.price = Number(product.options[0].price);
+        } else {
+            product.price = Number(price);
+            product.options = [{ size: "Standard", fullLabel: "Standard Pack", price: Number(price), image }];
+        }
+
+        await product.save();
+        res.json({ success: true, product });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Delete a product
+app.delete('/api/products/:id', async (req, res) => {
+    try {
+        await Product.findByIdAndDelete(req.params.id);
+        res.json({ success: true, message: 'Product deleted!' });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+
+// 4. FORM SUBMISSION & ADMIN VIEW ENDPOINTS
+
+app.post('/api/contact', async (req, res) => {
+    try {
+        const newContact = new Contact(req.body);
+        await newContact.save();
+        res.json({ success: true, message: 'Message saved to database!' });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/newsletter', async (req, res) => {
+    try {
+        const newSubscriber = new Newsletter({ email: req.body.email });
+        await newSubscriber.save();
+        res.json({ success: true, message: 'Subscribed successfully!' });
+    } catch (err) {
+        res.status(400).json({ success: false, error: 'Email already subscribed or invalid.' });
+    }
+});
+
+app.post('/api/orders', async (req, res) => {
+    try {
+        const newOrder = new Order(req.body);
+        await newOrder.save();
+        res.json({ success: true, message: 'Order placed successfully!' });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.get('/api/orders', async (req, res) => {
+    try {
+        const orders = await Order.find().sort({ date: -1 });
+        res.json(orders);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.get('/api/contact', async (req, res) => {
+    try {
+        const messages = await Contact.find().sort({ date: -1 });
+        res.json(messages);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.get('/api/newsletter', async (req, res) => {
+    try {
+        const subscribers = await Newsletter.find().sort({ date: -1 });
+        res.json(subscribers);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+
+// 5. START SERVER
+const PORT = 3000;
+app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+});

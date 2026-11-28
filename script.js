@@ -2,9 +2,10 @@
 // FRESH EGGS E-COMMERCE JAVASCRIPT
 // ==========================================
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     initCitySelector();
     initCartSystem();
+    await initDynamicStoreProducts();
     initShopFiltersAndSort();
     initWishlistSystem();
     initCouponSystem();
@@ -19,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function initCitySelector() {
     const savedCity = localStorage.getItem("selectedCity");
     const selectedCitySpan = document.getElementById("selectedCity");
-    
+
     if (savedCity && selectedCitySpan) {
         selectedCitySpan.textContent = savedCity;
         document.querySelectorAll(".city-dropdown-list li").forEach(li => {
@@ -60,7 +61,7 @@ function saveCart(cart) {
 function updateCartBadge() {
     const cart = getCart();
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-    
+
     document.querySelectorAll(".cart-badge").forEach(badge => {
         badge.textContent = totalItems;
         badge.style.display = "flex";
@@ -78,11 +79,11 @@ function initCartSystem() {
         const card = addBtn.closest(".product-card, .shop-card");
         if (!card) return;
 
-        const id = card.dataset.id || "golden-12";
+        const id = card.dataset.id;
         const name = card.dataset.name || card.querySelector(".product-title, .shop-card-title")?.textContent.trim() || "Farm Fresh Eggs";
         const priceText = card.dataset.price || card.querySelector(".product-price, .shop-card-price")?.textContent.replace(/[^0-9]/g, "") || "467";
         const price = parseInt(priceText, 10);
-        const image = card.querySelector("img")?.src || "imgs\\barakah eggs.png";
+        const image = card.querySelector("img")?.src || "imgs/barakah eggs.png";
 
         let cart = getCart();
         const existing = cart.find(item => item.id === id);
@@ -272,7 +273,7 @@ function initShopFiltersAndSort() {
     function filterAndSortProducts() {
         const cards = Array.from(grid.querySelectorAll(".shop-card"));
         const maxPrice = priceRange ? parseInt(priceRange.value, 10) : 99999;
-        
+
         const selectedPacks = Array.from(packCheckboxes)
             .filter(cb => cb.checked)
             .map(cb => cb.value);
@@ -347,7 +348,6 @@ function updateWishlistBadge() {
 function initWishlistSystem() {
     updateWishlistBadge();
 
-    // Sync button states on shop/main pages
     const wishlist = getWishlist();
     document.querySelectorAll(".shop-card, .product-card").forEach(card => {
         const id = card.dataset.id;
@@ -444,52 +444,75 @@ function renderWishlistPage() {
     grid.innerHTML = html;
 }
 
-const PRODUCTS_CATALOG = {
-    "size-55": {
-        id: "size-55",
-        name: "Farm Fresh Eggs 55/56 grams",
-        description: "Standard farm fresh eggs sorted by size (55/56 grams, 21kg petti). Laid by healthy hens fed on 100% vegetarian feed with no antibiotics or hormones.",
-        image: "imgs/barakah eggs.png",
-        category: "size-55",
-        options: [
-            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
-            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 880, image: "imgs/barakah 1 x 30 eggs.png" },
-            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 8800, image: "imgs/barakah 12 x 30 eggs.png" }
-        ]
-    },
-    "size-58": {
-        id: "size-58",
-        name: "Farm Fresh Eggs 58/59 grams",
-        description: "Medium-large farm fresh eggs sorted by size (58/59 grams, 22kg petti) packed with natural nutrition and premium quality taste.",
-        image: "imgs/barakah eggs.png",
-        category: "size-58",
-        options: [
-            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
-            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 900, image: "imgs/barakah 1 x 30 eggs.png" },
-            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9000, image: "imgs/barakah 12 x 30 eggs.png" }
-        ]
-    },
-    "size-61": {
-        id: "size-61",
-        name: "Farm Fresh Eggs 61/62 grams",
-        description: "Large premium farm fresh eggs sorted by size (61/62 grams, 23kg petti) perfect for daily family nutrition and baking needs.",
-        image: "imgs/barakah eggs.png",
-        category: "size-61",
-        options: [
-            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 370, image: "imgs/barakah 1 x 12 eggs.png" },
-            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 920, image: "imgs/barakah eggs.png" },
-            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9200, image: "imgs/barakah eggs.png" }
-        ]
+let PRODUCTS_CATALOG = {};
+
+async function initDynamicStoreProducts() {
+    try {
+        const res = await fetch('/api/products');
+        const products = await res.json();
+
+        PRODUCTS_CATALOG = {};
+        products.forEach(p => {
+            PRODUCTS_CATALOG[p._id] = {
+                id: p._id,
+                name: p.name,
+                description: p.description,
+                image: p.image,
+                category: p.category,
+                price: p.price,
+                options: (p.options && p.options.length > 0) ? p.options : [
+                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: p.price, image: p.image }
+                ]
+            };
+        });
+
+        const grids = [
+            document.getElementById("bestSellerGrid"),
+            document.getElementById("shopProductsGrid")
+        ].filter(Boolean);
+
+        grids.forEach(grid => {
+            if (products.length === 0) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 40px;">No products available right now.</p>`;
+                return;
+            }
+            grid.innerHTML = products.map(prod => `
+                <div class="shop-card" data-id="${prod._id}" data-name="${prod.name}" data-category="${prod.category}" data-price="${prod.price}" data-pack="12">
+                    <button type="button" class="wishlist-btn" aria-label="Add to wishlist"><i class="fa-regular fa-heart"></i></button>
+                    <a href="product.html?id=${prod._id}" class="shop-card-img" style="text-decoration: none; display: block;">
+                        <img src="${prod.image}" alt="${prod.name}">
+                    </a>
+                    <div class="shop-card-content">
+                        <span class="shop-card-category">${prod.category}</span>
+                        <h3 class="shop-card-title"><a href="product.html?id=${prod._id}" style="text-decoration: none; color: inherit;">${prod.name}</a></h3>
+                        <div class="shop-card-price">From Rs. ${prod.price.toLocaleString()}</div>
+                        <div class="shop-card-actions">
+                            <a href="product.html?id=${prod._id}" class="shop-add-btn" style="text-align: center; text-decoration: none; display: block;">View Options</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        });
+
+        const resultsCount = document.getElementById("resultsCount");
+        if (resultsCount) {
+            resultsCount.textContent = `Showing 1-${products.length} of ${products.length} results`;
+        }
+    } catch (err) {
+        console.error("Failed to fetch dynamic products:", err);
     }
-};
+}
 
 function initProductDetailPage() {
     const container = document.getElementById("productDetailContainer");
     if (!container) return;
 
+    const allIds = Object.keys(PRODUCTS_CATALOG);
+    if (allIds.length === 0) return;
+
     const urlParams = new URLSearchParams(window.location.search);
-    const productId = urlParams.get("id") || "omega3";
-    const product = PRODUCTS_CATALOG[productId] || PRODUCTS_CATALOG["omega3"];
+    const productId = urlParams.get("id") || allIds[0];
+    const product = PRODUCTS_CATALOG[productId] || PRODUCTS_CATALOG[allIds[0]];
 
     let selectedIndex = 0;
     let quantity = 1;
@@ -497,7 +520,6 @@ function initProductDetailPage() {
     const wishlist = getWishlist();
     const isWishlisted = wishlist.includes(product.id);
 
-    // Each option card now displays the size AND the individual price underneath
     const sizeCardsHtml = product.options.map((opt, idx) => `
         <div class="pd-size-card ${idx === 0 ? "selected" : ""}" data-index="${idx}">
             <span class="pd-size-check"><i class="fa-solid fa-check"></i></span>
@@ -519,7 +541,7 @@ function initProductDetailPage() {
             <nav class="pd-breadcrumb">
                 <a href="main.html">Home</a> <span>/</span>
                 <a href="shop.html">Eggs</a> <span>/</span>
-                <span style="text-transform: capitalize;">${product.category} Eggs</span>
+                <span style="text-transform: capitalize;">${product.category}</span>
             </nav>
 
             <div class="pd-title-row">
@@ -754,12 +776,38 @@ function initCheckoutSystem() {
 
     const checkoutForm = document.getElementById("checkoutForm");
     if (checkoutForm) {
-        checkoutForm.addEventListener("submit", (e) => {
+        checkoutForm.addEventListener("submit", async (e) => {
             e.preventDefault();
-            alert("Order placed successfully! Thank you for shopping with Fresh Eggs.");
-            localStorage.removeItem("freshEggsCart");
-            localStorage.removeItem("appliedDiscount");
-            window.location.href = "main.html";
+
+            const formData = new FormData(checkoutForm);
+            const customerData = Object.fromEntries(formData.entries());
+            const cart = getCart();
+
+            const orderPayload = {
+                ...customerData,
+                items: cart,
+                totalAmount: finalTotal
+            };
+
+            try {
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderPayload)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert("Order placed successfully! Thank you for shopping with Fresh Eggs.");
+                    localStorage.removeItem("freshEggsCart");
+                    localStorage.removeItem("appliedDiscount");
+                    window.location.href = "main.html";
+                } else {
+                    alert("Error placing order.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Server connection error.");
+            }
         });
     }
 }
@@ -770,10 +818,28 @@ function initCheckoutSystem() {
 function initContactForm() {
     const contactForm = document.getElementById("contactMsgForm");
     if (contactForm) {
-        contactForm.addEventListener("submit", (e) => {
+        contactForm.addEventListener("submit", async (e) => {
             e.preventDefault();
-            alert("Thank you! Your message has been sent successfully.");
-            contactForm.reset();
+            const formData = new FormData(contactForm);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert("Thank you! Your message has been sent successfully.");
+                    contactForm.reset();
+                } else {
+                    alert("Error sending message.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Server connection error.");
+            }
         });
     }
 }
