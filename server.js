@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -7,8 +8,7 @@ app.use(express.json());
 app.use(cors());
 app.use(express.static('.'));
 
-// 1. CONNECT TO MONGODB ATLAS
-const MONGO_URI = 'mongodb+srv://barakah_admin:O1tDZ7uRrFwwterR@cluster0.aotkvrx.mongodb.net/barakah-eggs?retryWrites=true&w=majority';
+const MONGO_URI = process.env.MONGO_URI;
 
 mongoose.connect(MONGO_URI)
     .then(async () => {
