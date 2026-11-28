@@ -1,19 +1,19 @@
 :root {
     /* Brand Palette (Eggo / Warm Breakfast Theme) */
-    --green-primary: rgb(201, 51, 31);       /* Primary Red Accent */
-    --green-dark: rgb(134, 19, 3);          /* Darker Red / Heading Tone */
-    --green-bright: rgb(201, 51, 31);        /* Interactive Elements / Buttons */
-    --green-bright-hover: rgb(184, 43, 29);  /* Button Hover State */
-    --green-tint: rgb(255, 249, 230);          /* Soft Yellow Background Tint */
+    --green-primary: #c9331f;       /* Primary Red Accent */
+    --green-dark: #861303;          /* Darker Red / Heading Tone */
+    --green-bright: #c9331f;        /* Interactive Elements / Buttons */
+    --green-bright-hover: #b82b1d;  /* Button Hover State */
+    --green-tint: #fff9e6;          /* Soft Yellow Background Tint */
 
     /* Accents & UI Highlights */
-    --blue-primary: rgb(33, 49, 105);        /* Navy Primary */
-    --blue-hover: rgb(8, 13, 34);          /* Navy Dark Hover */
-    --orange-start: rgb(248, 214, 40);        /* Bright Yellow Gradient Start */
-    --orange-end: rgb(185, 130, 28);          /* Golden Brown Gradient End */
-    --yellow-star: rgb(248, 214, 40);         /* Rating Star Yellow */
-    --whatsapp-green: rgb(37, 211, 102);      /* WhatsApp Float Green */
-    --whatsapp-hover: rgb(30, 190, 93);      /* WhatsApp Hover */
+    --blue-primary: #213169;        /* Navy Primary */
+    --blue-hover: #080d22;          /* Navy Dark Hover */
+    --orange-start: #f8d628;        /* Bright Yellow Gradient Start */
+    --orange-end: #b9821c;          /* Golden Brown Gradient End */
+    --yellow-star: #f8d628;         /* Rating Star Yellow */
+    --whatsapp-green: #25d366;      /* WhatsApp Float Green */
+    --whatsapp-hover: #1ebe5d;      /* WhatsApp Hover */
 
     /* Neutrals & Backgrounds */
     --white: #ffffff;
@@ -984,7 +984,7 @@ body {
     border-radius: 20px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     padding: 60px 50px;
 }
 
@@ -2985,5 +2985,48 @@ body {
 
     .pd-image-box {
         min-height: 260px;
+    }
+}
+
+/* --- Sliding Promotional Ticker Bar --- */
+.promo-ticker-bar {
+    background-color: var(--orange-start); /* Soft yellow-ish background from your color theme */
+    color: var(--text-dark);
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    width: 100%;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.promo-ticker-track {
+    display: inline-block;
+    white-space: nowrap;
+    animation: tickerScroll 25s linear infinite;
+    display: flex;
+    gap: 60px;
+    width: max-content;
+}
+
+.promo-ticker-track span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Pause animation on hover so users can easily read the promotion */
+.promo-ticker-bar:hover .promo-ticker-track {
+    animation-play-state: paused;
+}
+
+@keyframes tickerScroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
     }
 }

@@ -14,6 +14,17 @@ function initLayout() {
     // 1. Reusable Header HTML
     const headerHTML = `
     <header class="header">
+        <div class="promo-ticker-bar">
+            <div class="promo-ticker-track">
+                <span>🎉 Special Offer: Get free delivery on orders above Rs. 1000!</span>
+                <span>🔥 New Update: Fresh farm organic eggs now stocked daily.</span>
+                <span>⚡ Flash Sale: Use code EGG10 for 10% off your next purchase!</span>
+                <span>🎉 Special Offer: Get free delivery on orders above Rs. 1000!</span>
+                <span>🔥 New Update: Fresh farm organic eggs now stocked daily.</span>
+                <span>⚡ Flash Sale: Use code EGG10 for 10% off your next purchase!</span>
+            </div>
+        </div>
+
         <!-- Top Green Bar -->
         <div class="nav1">
             <div class="promotion-container">
