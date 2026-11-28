@@ -445,40 +445,40 @@ function renderWishlistPage() {
 }
 
 const PRODUCTS_CATALOG = {
-    "omega3": {
-        id: "omega3",
-        name: "Farm Fresh Omega3 Eggs",
-        description: "Rich in Omega-3 fatty acids, approximately 250mg per egg. Laid by hens fed on 100% vegetarian feed with no antibiotics or hormones.",
-        image: "imgs\\barakah eggs.png",
-        category: "omega3",
+    "size-55": {
+        id: "size-55",
+        name: "Farm Fresh Eggs 55/56 grams",
+        description: "Standard farm fresh eggs sorted by size (55/56 grams, 21kg petti). Laid by healthy hens fed on 100% vegetarian feed with no antibiotics or hormones.",
+        image: "imgs/barakah eggs.png",
+        category: "size-55",
         options: [
-            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 511, image: "imgs\\barakah 1 x 12 eggs.png" },
-            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 1250, image: "imgs\\barakah 1 x 30 eggs.png" },
-            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray", price: 15000, image: "imgs\\barakah 12 x 30 eggs.png" }
+            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
+            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 880, image: "imgs/barakah 1 x 30 eggs.png" },
+            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 8800, image: "imgs/barakah 12 x 30 eggs.png" }
         ]
     },
-    "golden": {
-        id: "golden",
-        name: "Farm Fresh Golden Eggs",
-        description: "Nature's multivitamins packed with Vitamin A, D, E, and Selenium. Superior shell strength and premium quality taste.",
-        image: "imgs\\barakah eggs.png",
-        category: "golden",
+    "size-58": {
+        id: "size-58",
+        name: "Farm Fresh Eggs 58/59 grams",
+        description: "Medium-large farm fresh eggs sorted by size (58/59 grams, 22kg petti) packed with natural nutrition and premium quality taste.",
+        image: "imgs/barakah eggs.png",
+        category: "size-58",
         options: [
-            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 467, image: "imgs\\barakah 1 x 12 eggs.png" },
-            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 1130, image: "imgs\\barakah 1 x 30 eggs.png" },
-            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray", price: 13560, image: "imgs\\barakah 12 x 30 eggs.png" }
+            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
+            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 900, image: "imgs/barakah 1 x 30 eggs.png" },
+            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9000, image: "imgs/barakah 12 x 30 eggs.png" }
         ]
     },
-    "classic": {
-        id: "classic",
-        name: "Farm Fresh Classic Eggs",
-        description: "Fresh, hygienic, and daily farm-laid eggs perfect for everyday family nutrition and baking needs.",
-        image: "imgs\\barakah eggs.png",
-        category: "classic",
+    "size-61": {
+        id: "size-61",
+        name: "Farm Fresh Eggs 61/62 grams",
+        description: "Large premium farm fresh eggs sorted by size (61/62 grams, 23kg petti) perfect for daily family nutrition and baking needs.",
+        image: "imgs/barakah eggs.png",
+        category: "size-61",
         options: [
-            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 353, image: "imgs\\barakah 1 x 12 eggs.png" },
-            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 853, image: "imgs\\barakah 1 x 30 eggs.png" },
-            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray", price: 10236, image: "imgs\\barakah 12 x 30 eggs.png" }
+            { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 370, image: "imgs/barakah 1 x 12 eggs.png" },
+            { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 920, image: "imgs/barakah eggs.png" },
+            { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9200, image: "imgs/barakah eggs.png" }
         ]
     }
 };

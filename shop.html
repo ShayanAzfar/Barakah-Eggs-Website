@@ -25,14 +25,12 @@
                 <!-- Categories -->
                 <div class="filter-group">
                     <h3 class="sidebar-heading">Categories</h3>
-                    <ul class="category-list" id="categoryList">
-                        <li><button type="button" class="category-btn active" data-category="all">All
-                                Categories</button></li>
-                        <li><button type="button" class="category-btn" data-category="omega3">Omega3 Eggs</button></li>
-                        <li><button type="button" class="category-btn" data-category="golden">Golden Eggs</button></li>
-                        <li><button type="button" class="category-btn" data-category="classic">Classic Eggs</button>
-                        </li>
-                    </ul>
+                    <div class="categories-list">
+                        <button type="button" class="category-btn active" data-category="all">All Categories</button>
+                        <button type="button" class="category-btn" data-category="size-55">55/56 grams Eggs (21kg per petti)</button>
+                        <button type="button" class="category-btn" data-category="size-58">58/59 grams Eggs (22kg per petti)</button>
+                        <button type="button" class="category-btn" data-category="size-61">61/62 grams Eggs (23kg per petti)</button>
+                    </div>
                 </div>
 
                 <!-- Filters -->
@@ -94,60 +92,63 @@
                 <!-- 3-Column Product Grid -->
                 <div class="shop-products-grid" id="shopProductsGrid">
 
-                    <!-- Example Shop Card for Omega3 -->
-                    <div class="shop-card" data-category="omega3" data-id="omega3">
-                        <a href="product.html?id=omega3" class="shop-card-img"
+                    <!-- Card 1: 55/56 grams -->
+                    <div class="shop-card" data-id="size-55" data-category="size-55" data-price="350" data-pack="12">
+                        <button type="button" class="wishlist-btn" aria-label="Add to wishlist"><i
+                                class="fa-regular fa-heart"></i></button>
+                        <a href="product.html?id=size-55" class="shop-card-img"
                             style="text-decoration: none; display: block;">
-                            <button type="button" class="wishlist-btn" aria-label="Wishlist"><i
-                                    class="fa-regular fa-heart"></i></button>
-                            <img src="imgs\\barakah eggs.png"
-                                alt="Farm Fresh Omega3 Eggs">
+                            <img src="imgs/barakah eggs.png" alt="Farm Fresh Eggs 55/56 grams">
                         </a>
-                        <div class="shop-card-body">
-                            <a href="product.html?id=omega3" style="text-decoration: none;">
-                                <h3 class="shop-card-title">Farm Fresh Omega3 Eggs</h3>
-                            </a>
-                            <span class="shop-card-price">From Rs. 511</span>
-                            <a href="product.html?id=omega3" class="shop-add-btn"
-                                style="text-align: center; text-decoration: none; display: block;">View Options</a>
+                        <div class="shop-card-content">
+                            <span class="shop-card-category">55/56 grams</span>
+                            <h3 class="shop-card-title"><a href="product.html?id=size-55"
+                                    style="text-decoration: none; color: inherit;">Farm Fresh Eggs 55/56 grams</a></h3>
+                            <div class="shop-card-price">From Rs. 350</div>
+                            <div class="shop-card-actions">
+                                <a href="product.html?id=size-55" class="shop-add-btn"
+                                    style="text-align: center; text-decoration: none;">View Options</a>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Example Shop Card for Golden -->
-                    <div class="shop-card" data-category="golden" data-id="golden">
-                        <a href="product.html?id=golden" class="shop-card-img"
+                    <!-- Card 2: 58/59 grams -->
+                    <div class="shop-card" data-id="size-58" data-category="size-58" data-price="360" data-pack="12">
+                        <button type="button" class="wishlist-btn" aria-label="Add to wishlist"><i
+                                class="fa-regular fa-heart"></i></button>
+                        <a href="product.html?id=size-58" class="shop-card-img"
                             style="text-decoration: none; display: block;">
-                            <button type="button" class="wishlist-btn" aria-label="Wishlist"><i
-                                    class="fa-regular fa-heart"></i></button>
-                            <img src="imgs\\barakah eggs.png"
-                                alt="Farm Fresh Golden Eggs">
+                            <img src="imgs/barakah eggs.png" alt="Farm Fresh Eggs 58/59 grams">
                         </a>
-                        <div class="shop-card-body">
-                            <a href="product.html?id=golden" style="text-decoration: none;">
-                                <h3 class="shop-card-title">Farm Fresh Golden Eggs</h3>
-                            </a>
-                            <span class="shop-card-price">From Rs. 467</span>
-                            <a href="product.html?id=golden" class="shop-add-btn"
-                                style="text-align: center; text-decoration: none; display: block;">View Options</a>
+                        <div class="shop-card-content">
+                            <span class="shop-card-category">58/59 grams</span>
+                            <h3 class="shop-card-title"><a href="product.html?id=size-58"
+                                    style="text-decoration: none; color: inherit;">Farm Fresh Eggs 58/59 grams</a></h3>
+                            <div class="shop-card-price">From Rs. 360</div>
+                            <div class="shop-card-actions">
+                                <a href="product.html?id=size-58" class="shop-add-btn"
+                                    style="text-align: center; text-decoration: none;">View Options</a>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Example Shop Card for Classic -->
-                    <div class="shop-card" data-category="classic" data-id="classic">
-                        <a href="product.html?id=classic" class="shop-card-img"
+                    <!-- Card 3: 61/62 grams -->
+                    <div class="shop-card" data-id="size-61" data-category="size-61" data-price="370" data-pack="12">
+                        <button type="button" class="wishlist-btn" aria-label="Add to wishlist"><i
+                                class="fa-regular fa-heart"></i></button>
+                        <a href="product.html?id=size-61" class="shop-card-img"
                             style="text-decoration: none; display: block;">
-                            <button type="button" class="wishlist-btn" aria-label="Wishlist"><i
-                                    class="fa-regular fa-heart"></i></button>
-                            <img src="imgs\\barakah eggs.png"
-                                alt="Farm Fresh Classic Eggs">
+                            <img src="imgs/barakah eggs.png" alt="Farm Fresh Eggs 61/62 grams">
                         </a>
-                        <div class="shop-card-body">
-                            <a href="product.html?id=classic" style="text-decoration: none;">
-                                <h3 class="shop-card-title">Farm Fresh Classic Eggs</h3>
-                            </a>
-                            <span class="shop-card-price">From Rs. 353</span>
-                            <a href="product.html?id=classic" class="shop-add-btn"
-                                style="text-align: center; text-decoration: none; display: block;">View Options</a>
+                        <div class="shop-card-content">
+                            <span class="shop-card-category">61/62 grams</span>
+                            <h3 class="shop-card-title"><a href="product.html?id=size-61"
+                                    style="text-decoration: none; color: inherit;">Farm Fresh Eggs 61/62 grams</a></h3>
+                            <div class="shop-card-price">From Rs. 370</div>
+                            <div class="shop-card-actions">
+                                <a href="product.html?id=size-61" class="shop-add-btn"
+                                    style="text-align: center; text-decoration: none;">View Options</a>
+                            </div>
                         </div>
                     </div>
 

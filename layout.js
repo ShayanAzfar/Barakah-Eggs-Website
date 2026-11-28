@@ -55,14 +55,14 @@ function initLayout() {
             </button>
 
             <a href="main.html" class="logo">
-                <img src="https://images.squarespace-cdn.com/content/v1/6ae0017c94091f5f1c0a1871/c5ea5dd5-f4a8-4a49-8bf6-801257812812/sunrise+logo.png" alt="Fresh Eggs Logo">
+                <img src="imgs/barakah_eggs_logo_transparent.png" alt="Fresh Eggs Logo">
             </a>
 
             <div class="links">
                 <a href="main.html" class="link">Home</a>
                 <a href="about.html" class="link">About</a>
                 <a href="benefits.html" class="link">Benefits</a>
-                <a href="certifications.html" class="link">Certifications</a>
+              <!--  <a href="certifications.html" class="link">Certifications</a> -->
                 <a href="shop.html" class="link">Shop</a>
                 <a href="contact.html" class="link">Contact</a>
             </div>
@@ -90,9 +90,10 @@ function initLayout() {
     const footerHTML = `
     <footer class="footer">
         <div class="footer-container">
+            <!-- Col 1: Logo & Description -->
             <div class="footer-col brand-col">
                 <div class="footer-logos">
-                    <img src="https://images.squarespace-cdn.com/content/v1/6ae0017c94091f5f1c0a1871/c5ea5dd5-f4a8-4a49-8bf6-801257812812/sunrise+logo.png" alt="Fresh Eggs Logo">
+                    <img src="imgs/barakah_eggs_logo_transparent.png" alt="Fresh Eggs Logo">
                 </div>
                 <p class="footer-desc">
                     We are committed to providing farm fresh, nutritious and high-quality eggs to your family every day.
@@ -105,17 +106,20 @@ function initLayout() {
                 </div>
             </div>
 
+            <!-- Col 2: Get in Touch -->
             <div class="footer-col">
-                <h3>Quick Links</h3>
-                <ul>
-                    <li><a href="main.html">Home</a></li>
-                    <li><a href="about.html">About Us</a></li>
-                    <li><a href="shop.html">Shop</a></li>
-                    <li><a href="benefits.html">Benefits</a></li>
-                    <li><a href="contact.html">Contact Us</a></li>
+                <h3>Get in Touch</h3>
+                <ul style="list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted);">
+                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Branch Address:</strong> FB Area, Near Mukka Chowk.</li>
+                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">WhatsApp:</strong> +92 300 1234567</li>
+                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Branch Contact:</strong> (021) 12345678</li>
+                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">UAN#:</strong> 111-000-123</li>
+                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Email:</strong> info@barakah.com.pk</li>
+                    <li><strong style="color: var(--text-dark);">Customer Support:</strong> 7 Days a Week, 10:00am - 09:00pm</li>
                 </ul>
             </div>
 
+            <!-- Col 3: Customer Service -->
             <div class="footer-col">
                 <h3>Customer Service</h3>
                 <ul>
@@ -127,10 +131,11 @@ function initLayout() {
                 </ul>
             </div>
 
+            <!-- Col 4: Newsletter -->
             <div class="footer-col newsletter-col">
                 <h3>Newsletter</h3>
                 <p>Subscribe to get updates on new products and exclusive offers.</p>
-                <form class="newsletter-form">
+                <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Thank you for subscribing!');">
                     <input type="email" placeholder="Enter your email" required>
                     <button type="submit">Subscribe</button>
                 </form>

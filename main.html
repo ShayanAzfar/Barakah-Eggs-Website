@@ -181,68 +181,74 @@
   </section>
 
   <!-- Best Seller Section -->
+  <!-- Best Seller Section -->
   <section class="best-seller-section">
     <div class="section-header">
-      <h2><span class="leaf-icon"><i class="fa-brands fa-pagelines" style="color: rgb(107, 155, 55);"></i></span>
-        Products <span class="leaf-icon"><i class="fa-brands fa-pagelines" style="color: rgb(107, 155, 55);"></i></span>
+      <h2><span class="leaf-icon"><i class="fa-brands fa-pagelines" style="color: rgb(201, 51, 31);"></i></span>
+        Products <span class="leaf-icon"><i class="fa-brands fa-pagelines" style="color: rgb(201, 51, 31);"></i></span>
       </h2>
     </div>
 
-    <div class="product-grid" id="bestSellerGrid">
+    <!-- Updated to use .shop-products-grid instead of .product-grid for a 3-column shop-style look -->
+    <div class="shop-products-grid" id="bestSellerGrid">
 
-      <!-- Example Shop Card for Omega3 -->
-      <div class="shop-card" data-category="omega3" data-id="omega3">
-        <a href="product.html?id=omega3" class="shop-card-img" style="text-decoration: none; display: block;">
-          <button type="button" class="wishlist-btn" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></button>
-          <img
-            src="imgs\\barakah eggs.png"
-            alt="Farm Fresh Omega3 Eggs">
+      <!-- Card 1: 55/56 grams -->
+      <div class="shop-card" data-id="size-55" data-category="size-55" data-price="350" data-pack="12">
+        <button type="button" class="wishlist-btn" aria-label="Add to wishlist"><i
+            class="fa-regular fa-heart"></i></button>
+        <a href="product.html?id=size-55" class="shop-card-img" style="text-decoration: none; display: block;">
+          <img src="imgs/barakah eggs.png" alt="Farm Fresh Eggs 55/56 grams">
         </a>
-        <div class="shop-card-body">
-          <a href="product.html?id=omega3" style="text-decoration: none;">
-            <h3 class="shop-card-title">Farm Fresh Omega3 Eggs</h3>
-          </a>
-          <span class="shop-card-price">From Rs. 511</span>
-          <a href="product.html?id=omega3" class="shop-add-btn"
-            style="text-align: center; text-decoration: none; display: block;">View Options</a>
+        <div class="shop-card-content">
+          <span class="shop-card-category">55/56 grams</span>
+          <h3 class="shop-card-title"><a href="product.html?id=size-55"
+              style="text-decoration: none; color: inherit;">Farm Fresh Eggs 55/56 grams</a></h3>
+          <div class="shop-card-price">From Rs. 350</div>
+          <div class="shop-card-actions">
+            <a href="product.html?id=size-55" class="shop-add-btn"
+              style="text-align: center; text-decoration: none; display: block;">View Options</a>
+          </div>
         </div>
       </div>
 
-      <!-- Example Shop Card for Golden -->
-      <div class="shop-card" data-category="golden" data-id="golden">
-        <a href="product.html?id=golden" class="shop-card-img" style="text-decoration: none; display: block;">
-          <button type="button" class="wishlist-btn" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></button>
-          <img
-            src="imgs\\barakah eggs.png"
-            alt="Farm Fresh Golden Eggs">
+      <!-- Card 2: 58/59 grams -->
+      <div class="shop-card" data-id="size-58" data-category="size-58" data-price="360" data-pack="12">
+        <button type="button" class="wishlist-btn" aria-label="Add to wishlist"><i
+            class="fa-regular fa-heart"></i></button>
+        <a href="product.html?id=size-58" class="shop-card-img" style="text-decoration: none; display: block;">
+          <img src="imgs/barakah eggs.png" alt="Farm Fresh Eggs 58/59 grams">
         </a>
-        <div class="shop-card-body">
-          <a href="product.html?id=golden" style="text-decoration: none;">
-            <h3 class="shop-card-title">Farm Fresh Golden Eggs</h3>
-          </a>
-          <span class="shop-card-price">From Rs. 467</span>
-          <a href="product.html?id=golden" class="shop-add-btn"
-            style="text-align: center; text-decoration: none; display: block;">View Options</a>
+        <div class="shop-card-content">
+          <span class="shop-card-category">58/59 grams</span>
+          <h3 class="shop-card-title"><a href="product.html?id=size-58"
+              style="text-decoration: none; color: inherit;">Farm Fresh Eggs 58/59 grams</a></h3>
+          <div class="shop-card-price">From Rs. 360</div>
+          <div class="shop-card-actions">
+            <a href="product.html?id=size-58" class="shop-add-btn"
+              style="text-align: center; text-decoration: none; display: block;">View Options</a>
+          </div>
         </div>
       </div>
 
-      <!-- Example Shop Card for Classic -->
-      <div class="shop-card" data-category="classic" data-id="classic">
-        <a href="product.html?id=classic" class="shop-card-img" style="text-decoration: none; display: block;">
-          <button type="button" class="wishlist-btn" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></button>
-          <img
-            src="imgs\\barakah eggs.png"
-            alt="Farm Fresh Classic Eggs">
+      <!-- Card 3: 61/62 grams -->
+      <div class="shop-card" data-id="size-61" data-category="size-61" data-price="370" data-pack="12">
+        <button type="button" class="wishlist-btn" aria-label="Add to wishlist"><i
+            class="fa-regular fa-heart"></i></button>
+        <a href="product.html?id=size-61" class="shop-card-img" style="text-decoration: none; display: block;">
+          <img src="imgs/barakah eggs.png" alt="Farm Fresh Eggs 61/62 grams">
         </a>
-        <div class="shop-card-body">
-          <a href="product.html?id=classic" style="text-decoration: none;">
-            <h3 class="shop-card-title">Farm Fresh Classic Eggs</h3>
-          </a>
-          <span class="shop-card-price">From Rs. 353</span>
-          <a href="product.html?id=classic" class="shop-add-btn"
-            style="text-align: center; text-decoration: none; display: block;">View Options</a>
+        <div class="shop-card-content">
+          <span class="shop-card-category">61/62 grams</span>
+          <h3 class="shop-card-title"><a href="product.html?id=size-61"
+              style="text-decoration: none; color: inherit;">Farm Fresh Eggs 61/62 grams</a></h3>
+          <div class="shop-card-price">From Rs. 370</div>
+          <div class="shop-card-actions">
+            <a href="product.html?id=size-61" class="shop-add-btn"
+              style="text-align: center; text-decoration: none; display: block;">View Options</a>
+          </div>
         </div>
       </div>
+
     </div>
   </section>
 
@@ -461,10 +467,10 @@
     </div>
   </section>
 
-  <section class="certifications-section">
+  <!-- <section class="certifications-section">
     <div class="cert-header">
       <div class="cert-title-row">
-        <!-- Left Decorative Green Leaf -->
+        
         <svg class="cert-leaf left-leaf" viewBox="0 0 24 24" fill="currentColor">
           <path
             d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z" />
@@ -472,7 +478,7 @@
 
         <h2>Our Official <span>Certifications</span></h2>
 
-        <!-- Right Decorative Green Leaf -->
+        
         <svg class="cert-leaf right-leaf" viewBox="0 0 24 24" fill="currentColor">
           <path
             d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z" />
@@ -481,39 +487,35 @@
       <p>Independently tested. Internationally recognized.</p>
     </div>
 
-    <!-- 3-Column Certificate Grid -->
+    
     <div class="certificates-grid">
-      <!-- Certificate 1 -->
+      
       <div class="certificate-frame">
         <div class="certificate-inner">
-          <!-- Replace src with your 1st certificate image -->
+          
           <img src="" alt="BRC Global Standard for Food Safety Certificate">
         </div>
       </div>
 
-      <!-- Certificate 2 -->
+      
       <div class="certificate-frame">
         <div class="certificate-inner">
-          <!-- Replace src with your 2nd certificate image -->
+          
           <img src="" alt="PCSIR Lab Test Report 1">
         </div>
       </div>
 
-      <!-- Certificate 3 -->
       <div class="certificate-frame">
         <div class="certificate-inner">
-          <!-- Replace src with your 3rd certificate image -->
           <img src="" alt="PCSIR Lab Test Report 2">
         </div>
       </div>
     </div>
-  </section>
+  </section> -->
 
-  <!-- Placeholder Anchor for the Next Contact Form / Details Section -->
   <section class="contact-form-section" id="contact-form-section">
     <div class="contact-form-card">
 
-      <!-- Left Column: Heading & Form -->
       <div class="contact-form-left">
         <h2>
           Send Us a Message

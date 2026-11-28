@@ -1,42 +1,42 @@
 :root {
-    /* Brand Greens */
-    --green-primary: #6b9b37;
-    --green-dark: #5e8b27;
-    --green-bright: #82b440;
-    --green-bright-hover: #6e9c33;
-    --green-tint: #f0f5ec;
+    /* Brand Palette (Eggo / Warm Breakfast Theme) */
+    --green-primary: rgb(201, 51, 31);       /* Primary Red Accent */
+    --green-dark: rgb(134, 19, 3);          /* Darker Red / Heading Tone */
+    --green-bright: rgb(201, 51, 31);        /* Interactive Elements / Buttons */
+    --green-bright-hover: rgb(184, 43, 29);  /* Button Hover State */
+    --green-tint: rgb(255, 249, 230);          /* Soft Yellow Background Tint */
 
     /* Accents & UI Highlights */
-    --blue-primary: #0095f6;
-    --blue-hover: #0077c2;
-    --orange-start: #ff7a00;
-    --orange-end: #ff9900;
-    --yellow-star: #ffc107;
-    --whatsapp-green: #25d366;
-    --whatsapp-hover: #1ebe5d;
+    --blue-primary: rgb(33, 49, 105);        /* Navy Primary */
+    --blue-hover: rgb(8, 13, 34);          /* Navy Dark Hover */
+    --orange-start: rgb(248, 214, 40);        /* Bright Yellow Gradient Start */
+    --orange-end: rgb(185, 130, 28);          /* Golden Brown Gradient End */
+    --yellow-star: rgb(248, 214, 40);         /* Rating Star Yellow */
+    --whatsapp-green: rgb(37, 211, 102);      /* WhatsApp Float Green */
+    --whatsapp-hover: rgb(30, 190, 93);      /* WhatsApp Hover */
 
     /* Neutrals & Backgrounds */
     --white: #ffffff;
     --black: #000000;
-    --bg-body: #f5f5f5;
-    --bg-footer: #f8f9fa;
-    --bg-search: #f7f7f7;
-    --bg-search-hover: #efefef;
-    --bg-hero-fade: #fbf9f4;
+    --bg-body: #fffdf5;             /* Warm Off-White Page Background */
+    --bg-footer: #fbf5e6;           /* Footer Soft Tone */
+    --bg-search: #fbf8eb;           /* Search Box Background */
+    --bg-search-hover: #f5f0df;     /* Search Box Hover */
+    --bg-hero-fade: #fffcf0;        /* Hero Fade Tone */
 
     /* Text Colors */
-    --text-dark: #222222;
-    --text-main: #333333;
-    --text-muted: #555555;
-    --text-light: #666666;
-    --text-subtle: #888888;
+    --text-dark: #080d22;           /* Primary Dark Navy */
+    --text-main: #213169;           /* Secondary Navy Tone */
+    --text-muted: #555555;          /* Muted Text */
+    --text-light: #666666;          /* Light Gray-Brown */
+    --text-subtle: #888888;         /* Subtle Notes */
 
     /* Borders */
-    --border-light: #e6e6e6;
-    --border-footer: #e9ecef;
-    --border-divider: #e5e5e5;
-    --border-input: #e0e0e0;
-    --border-social: #dcdcdc;
+    --border-light: #f0e6cc;        /* Warm Border */
+    --border-footer: #e8dbbc;       /* Footer Border */
+    --border-divider: #e8dbbc;      /* Divider Line */
+    --border-input: #e2d5b3;        /* Input Field Border */
+    --border-social: #e2d5b3;       /* Social Icon Border */
 }
 
 * {
@@ -256,7 +256,7 @@ body {
     text-decoration: none;
     font-weight: 600;
     font-size: 14px;
-    box-shadow: 0 4px 10px rgba(0, 149, 246, 0.2);
+    box-shadow: 0 4px 10px rgba(33, 49, 105, 0.2);
     transition: background-color 0.2s, transform 0.1s;
 }
 
@@ -288,6 +288,7 @@ body {
         flex-wrap: wrap;
         justify-content: center;
         gap: 8px;
+        display: none;
     }
 
     .deliverying {
@@ -305,7 +306,6 @@ body {
         display: block;
     }
 
-    /* Mobile Dropdown Menu */
     .links {
         display: none;
         flex-direction: column;
@@ -356,7 +356,7 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, var(--bg-hero-fade) 50%, rgba(251, 249, 244, 0.85) 65%, rgba(251, 249, 244, 0.2) 90%);
+    background: linear-gradient(90deg, var(--bg-hero-fade) 50%, rgba(255, 252, 240, 0.85) 65%, rgba(255, 252, 240, 0.2) 90%);
     z-index: 1;
 }
 
@@ -434,13 +434,13 @@ body {
     font-weight: 700;
     font-size: 15px;
     text-decoration: none;
-    box-shadow: 0 4px 15px rgba(255, 122, 0, 0.3);
+    box-shadow: 0 4px 15px rgba(185, 130, 28, 0.3);
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .hero-shop-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(255, 122, 0, 0.4);
+    box-shadow: 0 6px 20px rgba(185, 130, 28, 0.4);
 }
 
 .hero-bottom-banner {
@@ -470,7 +470,6 @@ body {
     font-size: 18px;
 }
 
-/* --- Responsive Hero Section (Main & Contact) --- */
 @media (max-width: 992px) {
     .hero {
         width: 95%;
@@ -798,19 +797,19 @@ body {
     padding: 12px;
     border: none;
     border-radius: 6px;
-    background: linear-gradient(90deg, var(--green-bright) 50%, var(--green-bright) 100%);
+    background: var(--green-bright);
     color: var(--white);
     font-size: 14px;
     font-weight: 600;
     font-family: 'Poppins', sans-serif;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+    box-shadow: 0 4px 12px rgba(201, 51, 31, 0.25);
     transition: background 0.5s ease, transform 0.2s ease;
 }
 
 .newsletter-form button:hover {
     background: var(--green-bright-hover);
-    box-shadow: 0 4px 12px rgba(107, 155, 55, 0.3);
+    box-shadow: 0 4px 12px rgba(201, 51, 31, 0.3);
     transform: translateY(-1px);
 }
 
@@ -891,7 +890,7 @@ body {
     font-size: 14px;
     margin-top: 10px;
     transition: background-color 0.2s, transform 0.1s;
-    box-shadow: 0 4px 12px rgba(107, 155, 55, 0.25);
+    box-shadow: 0 4px 12px rgba(201, 51, 31, 0.25);
 }
 
 .learn-more-btn:hover {
@@ -899,7 +898,6 @@ body {
     transform: translateY(-1px);
 }
 
-/* Right Grid Cards */
 .who-we-are-grid {
     flex: 1;
     display: grid;
@@ -975,7 +973,6 @@ body {
     }
 }
 
-/* --- Our Commitment Section (Hero-style Background Fade) --- */
 .commitment-section {
     width: 92%;
     max-width: 1400px;
@@ -1039,7 +1036,7 @@ body {
     justify-content: center;
     font-size: 20px;
     flex-shrink: 0;
-    box-shadow: 0 4px 10px rgba(107, 155, 55, 0.25);
+    box-shadow: 0 4px 10px rgba(201, 51, 31, 0.25);
 }
 
 .commitment-details h3 {
@@ -1055,7 +1052,6 @@ body {
     line-height: 1.6;
 }
 
-/* --- Explore Products CTA Banner --- */
 .explore-cta-section {
     width: 92%;
     max-width: 1400px;
@@ -1065,25 +1061,25 @@ body {
 .explore-cta-card {
     background-color: var(--green-primary);
     border-radius: 16px;
-    height: 190px; /* Fixed height keeps the banner size locked regardless of image size */
+    height: 190px;
     padding: 0 50px 0 30px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 35px;
     color: var(--white);
-    overflow: hidden; /* Clips anything extending below the 190px height */
-    box-shadow: 0 10px 25px rgba(107, 155, 55, 0.25);
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(201, 51, 31, 0.25);
 }
 
 .explore-cta-img {
     flex-shrink: 0;
-    align-self: flex-start; /* Keeps the top of the eggs in view while the bottom basket overflows */
+    align-self: flex-start;
     padding-top: 15px;
 }
 
 .explore-cta-img img {
-    width: 310px; /* Scale up as large as you want without changing card height */
+    width: 310px;
     max-height: none;
     object-fit: contain;
     display: block;
@@ -1138,7 +1134,7 @@ body {
     }
 
     .explore-cta-card {
-        height: auto; /* Releases the 190px fixed height so stacked content never clips */
+        height: auto;
         flex-direction: column;
         text-align: center;
         gap: 22px;
@@ -1150,13 +1146,13 @@ body {
     }
 
     .explore-cta-text p {
-        margin: 0 auto; /* Centers paragraph cleanly on stacked view */
+        margin: 0 auto;
     }
 
     .explore-cta-img {
         order: 3;
         align-self: center;
-        height: 140px; /* Crops the bottom of the basket on mobile/tablet */
+        height: 140px;
         overflow: hidden;
         padding-top: 5px;
     }
@@ -1166,7 +1162,6 @@ body {
     }
 }
 
-/* --- Benefits Page: Qualities Card Section --- */
 .benefits-qualities-section {
     width: 92%;
     max-width: 1400px;
@@ -1243,8 +1238,6 @@ body {
     flex-shrink: 0;
 }
 
-
-/* Responsive Layout for Tablets & Mobile */
 @media (max-width: 768px) {
     .qualities-card {
         padding: 15px 22px;
@@ -1263,7 +1256,6 @@ body {
     }
 }
 
-/* --- Product Variants Showcase --- */
 .product-variants-section {
     width: 92%;
     max-width: 1400px;
@@ -1289,7 +1281,6 @@ body {
     padding: 15px 0;
 }
 
-/* Left Column: Title & Description */
 .variant-info {
     max-width: 380px;
 }
@@ -1308,7 +1299,6 @@ body {
     line-height: 1.65;
 }
 
-/* Center Column: Product Image over Colored Circle */
 .variant-visual {
     position: relative;
     display: flex;
@@ -1339,7 +1329,6 @@ body {
     filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.14));
 }
 
-/* Right Column: Vertical Divider + 3 Trust Badges */
 .variant-badges {
     border-left: 1px solid var(--border-light);
     padding-left: 35px;
@@ -1369,20 +1358,18 @@ body {
     flex-shrink: 0;
 }
 
-/* Variant Accent Colors */
 .color-classic { color: #d94136; }
 .bg-classic    { background-color: #d94136; }
 
-.color-golden  { color: #f39c12; }
-.bg-golden     { background-color: #f39c12; }
+.color-golden  { color: #f8d628; }
+.bg-golden     { background-color: #f8d628; }
 
 .color-omega   { color: var(--green-primary); }
 .bg-omega      { background-color: var(--green-primary); }
 
-.color-brown   { color: #8c5a32; }
-.bg-brown      { background-color: #8c5a32; }
+.color-brown   { color: #b9821c; }
+.bg-brown      { background-color: #b9821c; }
 
-/* Responsive Layout for Tablets & Mobile */
 @media (max-width: 992px) {
     .variants-card {
         padding: 30px 25px;
@@ -1415,7 +1402,6 @@ body {
     }
 }
 
-/* --- Certifications Page --- */
 .certifications-section {
     width: 92%;
     max-width: 1400px;
@@ -1467,16 +1453,14 @@ body {
     color: var(--text-muted);
 }
 
-/* 3-Column Certificate Grid */
 .certificates-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 35px;
 }
 
-/* Gold & Black Classic Certificate Frame */
 .certificate-frame {
-    background: linear-gradient(135deg, #d4af37 0%, #997a15 50%, #d4af37 100%);
+    background: linear-gradient(135deg, #b9821c 0%, #861303 50%, #b9821c 100%);
     padding: 5px;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -1489,9 +1473,9 @@ body {
 
 .certificate-inner {
     background-color: var(--white);
-    border: 4px solid #1a1a1a;
+    border: 4px solid #080d22;
     padding: 12px;
-    aspect-ratio: 1 / 1.38; /* Standard A4 Portrait Certificate Ratio */
+    aspect-ratio: 1 / 1.38;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1505,7 +1489,6 @@ body {
     display: block;
 }
 
-/* Responsive Layout */
 @media (max-width: 992px) {
     .certificates-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -1522,7 +1505,7 @@ body {
         grid-template-columns: 1fr;
     }
 }
-/* --- Shop Page Styles --- */
+
 .shop-section {
     width: 92%;
     max-width: 1400px;
@@ -1536,7 +1519,6 @@ body {
     align-items: start;
 }
 
-/* Left Sidebar */
 .shop-sidebar {
     display: flex;
     flex-direction: column;
@@ -1583,7 +1565,6 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-/* Filter Controls */
 .filter-block {
     margin-bottom: 22px;
 }
@@ -1609,7 +1590,6 @@ body {
     margin-top: 6px;
 }
 
-/* Pack Size Checkboxes */
 .custom-checkbox {
     display: flex;
     align-items: center;
@@ -1646,7 +1626,6 @@ body {
     background-color: var(--green-tint);
 }
 
-/* Right Area: Top Bar */
 .shop-topbar {
     display: flex;
     justify-content: space-between;
@@ -1696,7 +1675,6 @@ body {
     color: var(--text-light);
 }
 
-/* 3-Column Shop Product Grid */
 .shop-products-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1787,11 +1765,14 @@ body {
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    text-decoration: none;
+    display: block;
     transition: background-color 0.2s ease;
 }
 
 .shop-add-btn:hover {
     background-color: var(--green-bright-hover);
+    color: var(--white);
 }
 
 .shop-card-content {
@@ -1827,7 +1808,6 @@ body {
     width: 100%;
 }
 
-/* Responsive Breakpoints */
 @media (max-width: 1024px) {
     .shop-products-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -1854,9 +1834,9 @@ body {
         grid-template-columns: 1fr;
     }
 }
-/* --- Contact Page Hero Extensions --- */
+
 .contact-hero {
-    background-image: url('https://static.vecteezy.com/system/resources/thumbnails/069/178/350/small_2x/hen-nesting-eggs-sunrise-barn-agriculture-photo.jpg'); /* Swap with your basket of eggs image if desired */
+    background-image: url('https://static.vecteezy.com/system/resources/thumbnails/069/178/350/small_2x/hen-nesting-eggs-sunrise-barn-agriculture-photo.jpg');
     background-position: right center;
 }
 
@@ -1902,7 +1882,7 @@ body {
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    box-shadow: 0 4px 12px rgba(107, 155, 55, 0.28);
+    box-shadow: 0 4px 12px rgba(201, 51, 31, 0.28);
     transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -1937,7 +1917,6 @@ body {
     transform: translateY(-2px);
 }
 
-/* --- Contact Page: Send Us a Message Section --- */
 .contact-form-section {
     width: 92%;
     max-width: 1400px;
@@ -2057,7 +2036,7 @@ body {
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(107, 155, 55, 0.25);
+    box-shadow: 0 4px 12px rgba(201, 51, 31, 0.25);
     transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -2066,7 +2045,6 @@ body {
     transform: translateY(-2px);
 }
 
-/* Right Side Visual */
 .contact-form-right {
     position: relative;
     display: flex;
@@ -2096,7 +2074,6 @@ body {
     border-radius: 12px;
 }
 
-/* Responsive Breakpoints */
 @media (max-width: 992px) {
     .contact-form-card {
         grid-template-columns: 1fr;
@@ -2124,12 +2101,11 @@ body {
 }
 
 :root {
-    --forest-green: #1e4b2c;
-    --forest-green-hover: #163820;
-    --header-gold: #f6c33b;
+    --forest-green: #213169;
+    --forest-green-hover: #080d22;
+    --header-gold: #f8d628;
 }
 
-/* Shared Page Layout & Summary Card */
 .cart-page-section,
 .checkout-page-section {
     width: 92%;
@@ -2164,7 +2140,6 @@ body {
     align-items: start;
 }
 
-/* Order Summary Card (Shared on Cart & Checkout) */
 .order-summary-card {
     background-color: var(--white);
     border: 1px solid var(--border-light);
@@ -2247,7 +2222,6 @@ body {
     width: 100%;
 }
 
-/* --- Cart Page Specifics --- */
 .cart-table-head {
     background-color: var(--header-gold);
     border-radius: 10px;
@@ -2292,7 +2266,7 @@ body {
 }
 
 .remove-item-btn:hover {
-    color: #d94136;
+    color: #c9331f;
 }
 
 .cart-item-thumb {
@@ -2337,7 +2311,6 @@ body {
     text-align: right;
 }
 
-/* Quantity Pill Control */
 .qty-pill-control {
     display: inline-flex;
     align-items: center;
@@ -2370,7 +2343,6 @@ body {
     color: var(--text-dark);
 }
 
-/* Coupon & Clear Cart Bar */
 .cart-actions-bar {
     display: flex;
     justify-content: space-between;
@@ -2443,7 +2415,6 @@ body {
     text-decoration: underline;
 }
 
-/* --- Checkout Page Specifics --- */
 .checkout-forms-column {
     display: flex;
     flex-direction: column;
@@ -2543,7 +2514,6 @@ body {
     color: var(--text-subtle);
 }
 
-/* Delivery Location Box */
 .location-pin-box,
 .save-address-bar {
     display: flex;
@@ -2603,7 +2573,6 @@ body {
     background-color: var(--green-tint);
 }
 
-/* Payment Method Options */
 .payment-options-stack {
     display: flex;
     flex-direction: column;
@@ -2634,7 +2603,6 @@ body {
     background-color: var(--bg-search);
 }
 
-/* Checkout Summary Mini Item List */
 .top-items-line {
     padding-bottom: 14px;
     border-bottom: 1px solid var(--border-light);
@@ -2675,7 +2643,6 @@ body {
     white-space: nowrap;
 }
 
-/* Bottom Trust Bar */
 .checkout-trust-bar {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -2717,7 +2684,6 @@ body {
     line-height: 1.5;
 }
 
-/* Responsive Breakpoints */
 @media (max-width: 992px) {
     .cart-layout-grid,
     .checkout-layout-grid {
@@ -2752,7 +2718,7 @@ body {
         grid-template-columns: 1fr;
     }
 }
-/* --- Product Detail Page (Reference Layout) --- */
+
 .product-detail-wrapper {
     max-width: 1200px;
     margin: 0 auto;
@@ -2806,8 +2772,8 @@ body {
 .pd-wishlist-btn:hover,
 .pd-wishlist-btn.active {
     background: #fdecea;
-    border-color: #e74c3c;
-    color: #e74c3c;
+    border-color: #c9331f;
+    color: #c9331f;
 }
 
 .pd-breadcrumb {
@@ -2863,7 +2829,6 @@ body {
     margin-bottom: 20px;
 }
 
-/* Size Option Boxes (1 x 12, 1 x 30, 12 x 30) */
 .pd-size-cards {
     display: flex;
     gap: 14px;
@@ -2928,7 +2893,6 @@ body {
     line-height: 1.25;
 }
 
-/* Product Description Box */
 .pd-description-box {
     border: 1px solid var(--border-light);
     border-radius: 10px;
@@ -2960,7 +2924,6 @@ body {
     display: none;
 }
 
-/* Quantity + Live Total + Add to Cart Bar */
 .pd-purchase-bar {
     display: flex;
     align-items: center;
@@ -3004,7 +2967,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    box-shadow: 0 4px 14px rgba(107, 155, 55, 0.25);
+    box-shadow: 0 4px 14px rgba(201, 51, 31, 0.25);
     transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
