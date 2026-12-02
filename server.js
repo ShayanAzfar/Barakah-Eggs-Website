@@ -371,3 +371,29 @@ app.delete('/api/orders/:id', async (req, res) => {
         res.status(500).json({ success: false, error: err.message });
     }
 });
+
+// Toggle Admin Status
+app.put('/api/admin/users/:id/admin', async (req, res) => {
+    try {
+        const { isAdmin } = req.body;
+        const user = await User.findById(req.params.id);
+        if (!user) return res.status(404).json({ success: false, error: "User not found." });
+
+        user.isAdmin = isAdmin;
+        await user.save();
+        res.json({ success: true, message: "Admin status updated successfully!" });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Delete User Account
+app.delete('/api/admin/users/:id', async (req, res) => {
+    try {
+        const user = await User.findByIdAndDelete(req.params.id);
+        if (!user) return res.status(404).json({ success: false, error: "User not found." });
+        res.json({ success: true, message: "User deleted successfully." });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
