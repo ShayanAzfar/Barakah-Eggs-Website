@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     initCheckoutSystem();
     initContactForm();
     initProductDetailPage();
+    loadCustomerAccountOrders();
 });
 
 // ------------------------------------------
@@ -155,11 +156,26 @@ function renderCartPage() {
 
     const cart = getCart();
     const discount = parseFloat(localStorage.getItem("appliedDiscount") || 0);
+    const proceedBtn = document.querySelector(".order-summary-card .forest-pill-btn");
 
     if (cart.length === 0) {
         container.innerHTML = `<div style="padding: 40px; text-align: center; color: var(--text-muted); grid-column: span 4;">Your cart is empty. <a href="shop.html" style="color: var(--green-primary); font-weight: 600;">Go shopping</a></div>`;
         updateCartSummary(0, 0, 0);
+
+        if (proceedBtn) {
+            proceedBtn.style.opacity = "0.4";
+            proceedBtn.style.pointerEvents = "none";
+            proceedBtn.setAttribute("aria-disabled", "true");
+            proceedBtn.onclick = (e) => e.preventDefault();
+        }
         return;
+    }
+
+    if (proceedBtn) {
+        proceedBtn.style.opacity = "1";
+        proceedBtn.style.pointerEvents = "auto";
+        proceedBtn.removeAttribute("aria-disabled");
+        proceedBtn.onclick = null;
     }
 
     let html = "";
@@ -678,8 +694,7 @@ function initProductDetailPage() {
 // ------------------------------------------
 function initCouponSystem() {
     const validCoupons = {
-        "FRESH10": 0.10,
-        "EGG50": 0.05
+        // Add your future coupons here later, e.g., "SAVE10": 0.10
     };
 
     const applyBtn = document.getElementById("applyCouponBtn");
@@ -750,8 +765,80 @@ function initCheckoutSystem() {
     if (subtotalEl) subtotalEl.textContent = `Rs ${subtotal.toLocaleString()}`;
     if (totalEl) totalEl.textContent = `Rs ${finalTotal.toLocaleString()}`;
 
+    // Check logged user state
+    const loggedUser = JSON.parse(localStorage.getItem("loggedUser"));
+    const confirmBtn = document.getElementById("confirmOrderBtn");
+    const authNotice = document.getElementById("checkoutAuthNotice");
+    const authPromptText = document.getElementById("authPromptText");
+    const authActionBtn = document.getElementById("authActionBtn");
+    const prevAddrSelect = document.getElementById("previousAddressSelect");
+
+    if (loggedUser) {
+        if (authNotice) authNotice.textContent = `Signed in as ${loggedUser.email}. Your address will be saved automatically.`;
+        if (document.getElementById("custName")) document.getElementById("custName").value = loggedUser.name || "";
+        if (document.getElementById("custEmail")) document.getElementById("custEmail").value = loggedUser.email || "";
+        if (authPromptText) authPromptText.textContent = `Your saved delivery addresses for ${loggedUser.email}:`;
+        if (authActionBtn) authActionBtn.style.display = "none";
+
+        const storageKey = `savedAddresses_${loggedUser.email.toLowerCase()}`;
+        let savedAddrs = [];
+        try {
+            savedAddrs = JSON.parse(localStorage.getItem(storageKey)) || [];
+        } catch {
+            savedAddrs = [];
+        }
+
+        if (savedAddrs.length > 0 && prevAddrSelect) {
+            prevAddrSelect.style.display = "inline-block";
+            prevAddrSelect.innerHTML = '<option value="">-- Choose previous address --</option>';
+            savedAddrs.forEach((addr, idx) => {
+                const opt = document.createElement("option");
+                opt.value = idx;
+                opt.textContent = `[${addr.label}] ${addr.full} (${addr.city})`;
+                prevAddrSelect.appendChild(opt);
+            });
+
+            prevAddrSelect.addEventListener("change", () => {
+                const idx = prevAddrSelect.value;
+                if (idx !== "") {
+                    const chosen = savedAddrs[idx];
+                    document.getElementById("custAddress").value = chosen.full || "";
+                    if (chosen.area) document.getElementById("custArea").value = chosen.area;
+                    if (chosen.label) document.getElementById("addressLabel").value = chosen.label;
+                    if (chosen.city) document.getElementById("custCity").value = chosen.city;
+                }
+            });
+        }
+    } else {
+        if (confirmBtn) {
+            confirmBtn.addEventListener("click", (e) => {
+                if (!JSON.parse(localStorage.getItem("loggedUser"))) {
+                    e.preventDefault();
+                    alert("Please sign in or sign up to your account before confirming your order.");
+                    if (typeof openAuthModal === "function") {
+                        openAuthModal('login');
+                    } else {
+                        const userIconBtn = document.querySelector("#userIconBtn, .fa-user");
+                        if (userIconBtn) userIconBtn.click();
+                    }
+                }
+            });
+        }
+
+        if (authActionBtn) {
+            authActionBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (typeof openAuthModal === "function") {
+                    openAuthModal('login');
+                }
+            });
+        }
+    }
+
     const useLocationBtn = document.getElementById("useLocationBtn");
     const locationStatus = document.getElementById("locationPinStatus");
+    const custLocationInput = document.getElementById("custLocation");
+
     if (useLocationBtn && locationStatus) {
         useLocationBtn.addEventListener("click", () => {
             if (navigator.geolocation) {
@@ -763,6 +850,10 @@ function initCheckoutSystem() {
                         locationStatus.textContent = `Pinned successfully! (${lat}, ${lng})`;
                         useLocationBtn.innerHTML = `<i class="fa-solid fa-check"></i> Pinned`;
                         useLocationBtn.style.color = "var(--green-primary)";
+
+                        if (custLocationInput) {
+                            custLocationInput.value = `${lat}, ${lng}`;
+                        }
                     },
                     () => {
                         locationStatus.textContent = "Permission denied or unavailable.";
@@ -774,20 +865,110 @@ function initCheckoutSystem() {
         });
     }
 
+    const validCoupons = {
+        // Add your future coupons here later
+    };
+
+    const checkoutCouponInput = document.getElementById("checkoutCoupon");
+    const applyCheckoutCouponBtn = document.getElementById("applyCheckoutCouponBtn");
+    const checkoutClearCoupon = document.getElementById("checkoutClearCoupon");
+
+    const savedDiscount = parseFloat(localStorage.getItem("appliedDiscount") || 0);
+    if (savedDiscount > 0 && checkoutCouponInput) {
+        for (const [code, val] of Object.entries(validCoupons)) {
+            if (val === savedDiscount) {
+                checkoutCouponInput.value = code;
+                break;
+            }
+        }
+    }
+
+    if (applyCheckoutCouponBtn && checkoutCouponInput) {
+        applyCheckoutCouponBtn.addEventListener("click", () => {
+            const code = checkoutCouponInput.value.trim().toUpperCase();
+            if (validCoupons[code] !== undefined) {
+                localStorage.setItem("appliedDiscount", validCoupons[code]);
+                alert(`Coupon "${code}" applied successfully!`);
+                initCheckoutSystem();
+            } else {
+                alert("Invalid coupon code. Please try again.");
+                localStorage.removeItem("appliedDiscount");
+                checkoutCouponInput.value = "";
+                initCheckoutSystem();
+            }
+        });
+    }
+
+    if (checkoutClearCoupon && checkoutCouponInput) {
+        checkoutClearCoupon.addEventListener("click", () => {
+            localStorage.removeItem("appliedDiscount");
+            checkoutCouponInput.value = "";
+            alert("Coupon removed.");
+            initCheckoutSystem();
+        });
+    }
+
     const checkoutForm = document.getElementById("checkoutForm");
     if (checkoutForm) {
         checkoutForm.addEventListener("submit", async (e) => {
             e.preventDefault();
 
+            const typedCoupon = checkoutCouponInput ? checkoutCouponInput.value.trim().toUpperCase() : "";
+            if (typedCoupon !== "") {
+                if (validCoupons[typedCoupon] !== undefined) {
+                    localStorage.setItem("appliedDiscount", validCoupons[typedCoupon]);
+                } else {
+                    alert(`Invalid coupon code "${typedCoupon}". It has been automatically cleared.`);
+                    localStorage.removeItem("appliedDiscount");
+                    checkoutCouponInput.value = "";
+                    initCheckoutSystem();
+                    return;
+                }
+            } else {
+                localStorage.removeItem("appliedDiscount");
+            }
+
+            const currentUser = JSON.parse(localStorage.getItem("loggedUser"));
+            if (!currentUser) {
+                alert("Please sign in or sign up to confirm your order.");
+                if (typeof openAuthModal === "function") openAuthModal('login');
+                return;
+            }
+
             const formData = new FormData(checkoutForm);
             const customerData = Object.fromEntries(formData.entries());
             const cart = getCart();
 
+            const currentSubtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const currentDiscount = parseFloat(localStorage.getItem("appliedDiscount") || 0);
+            const currentFinalTotal = currentSubtotal - Math.round(currentSubtotal * currentDiscount);
+
             const orderPayload = {
                 ...customerData,
                 items: cart,
-                totalAmount: finalTotal
+                totalAmount: currentFinalTotal
             };
+
+            const storageKey = `savedAddresses_${currentUser.email.toLowerCase()}`;
+            let savedAddrs = [];
+            try {
+                savedAddrs = JSON.parse(localStorage.getItem(storageKey)) || [];
+            } catch {
+                savedAddrs = [];
+            }
+
+            const newAddressObj = {
+                label: customerData.addressLabel || "Home",
+                full: customerData.address,
+                area: customerData.area,
+                city: customerData.city || "Karachi"
+            };
+
+            const isDuplicate = savedAddrs.some(a => a.full.toLowerCase() === newAddressObj.full.toLowerCase() && a.label === newAddressObj.label);
+            if (!isDuplicate) {
+                savedAddrs.unshift(newAddressObj);
+                localStorage.setItem(storageKey, JSON.stringify(savedAddrs));
+            }
 
             try {
                 const response = await fetch('/api/orders', {
@@ -797,10 +978,13 @@ function initCheckoutSystem() {
                 });
                 const result = await response.json();
                 if (result.success) {
-                    alert("Order placed successfully! Thank you for shopping with Fresh Eggs.");
+                    const generatedId = result.orderId || "FRESH" + Math.floor(100000 + Math.random() * 900000);
+
+                    // Display Order Success Popup Modal
+                    showOrderSuccessPopup(generatedId, "Pending");
+
                     localStorage.removeItem("freshEggsCart");
                     localStorage.removeItem("appliedDiscount");
-                    window.location.href = "main.html";
                 } else {
                     alert("Error placing order.");
                 }
@@ -842,4 +1026,84 @@ function initContactForm() {
             }
         });
     }
+}
+
+// ------------------------------------------
+// 8. CUSTOMER ACCOUNT ORDERS
+// ------------------------------------------
+async function loadCustomerAccountOrders() {
+    const historyContainer = document.getElementById("customerOrderHistory");
+    if (!historyContainer) return;
+
+    const loggedUser = JSON.parse(localStorage.getItem("loggedUser"));
+    if (!loggedUser) return;
+
+    try {
+        const res = await fetch("/api/orders");
+        const allOrders = await res.json();
+        const userOrders = allOrders.filter(o => (o.email || "").toLowerCase() === loggedUser.email.toLowerCase());
+
+        if (userOrders.length === 0) {
+            historyContainer.innerHTML = `<p style="color: var(--text-muted); padding: 20px;">No order history found.</p>`;
+            return;
+        }
+
+        historyContainer.innerHTML = userOrders.map(o => `
+            <div class="account-order-card" style="background: var(--white); border: 1px solid var(--border-light); border-radius: 12px; padding: 16px; margin-bottom: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <strong>Order #${o._id.slice(-6).toUpperCase()}</strong>
+                    <span style="font-size: 11.5px; background: var(--green-tint); color: var(--green-primary); padding: 3px 8px; border-radius: 6px; font-weight: 600;">${o.status || "Pending"}</span>
+                </div>
+                <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">${new Date(o.date).toLocaleDateString()}</div>
+                <div style="font-size: 13.5px; color: var(--text-main);">
+                    ${(o.items || []).map(i => `${i.name} (&times;${i.quantity})`).join("<br>")}
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 8px;">
+                    <span style="font-size: 13px; color: var(--text-muted);">Total:</span>
+                    <strong style="color: var(--green-primary);">Rs. ${Number(o.totalAmount || 0).toLocaleString()}</strong>
+                </div>
+            </div>
+        `).join("");
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+function showOrderSuccessPopup(orderId, status) {
+    const existingModal = document.getElementById("orderSuccessModalOverlay");
+    if (existingModal) existingModal.remove();
+
+    const shortId = orderId.slice(-6).toUpperCase();
+
+    const overlay = document.createElement("div");
+    overlay.id = "orderSuccessModalOverlay";
+    overlay.style.cssText = "position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; display: flex; align-items: center; justify-content: center;";
+
+    overlay.innerHTML = `
+        <div style="background: white; width: 90%; max-width: 440px; padding: 35px 30px; border-radius: 20px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2);">
+            <div style="width: 60px; height: 60px; background: var(--green-tint); color: var(--green-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 16px auto;">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2 style="font-size: 1.4rem; color: var(--text-dark); margin-bottom: 8px;">Congratulations!</h2>
+            <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px;">Your order has been placed successfully and is confirmed.</p>
+
+            <div style="background: var(--bg-body); padding: 16px; border-radius: 12px; margin-bottom: 24px; text-align: left; border: 1px solid var(--border-light);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13.5px;">
+                    <span style="color: var(--text-muted);">Order ID:</span>
+                    <strong style="color: var(--text-dark);">#${shortId}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13.5px;">
+                    <span style="color: var(--text-muted);">Status:</span>
+                    <strong style="color: var(--green-primary);">${status}</strong>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <a href="track-order.html?id=${shortId}" class="forest-pill-btn" style="flex: 1; text-decoration: none; padding: 12px; text-align: center;">Track Order</a>
+                <a href="main.html" class="outline-pill-btn" style="flex: 1; text-decoration: none; padding: 12px; text-align: center; border-color: var(--border-input); color: var(--text-main);">Back to Home</a>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
 }

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +10,7 @@
         integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
+
 <body>
 
     <!-- Shared Header Loads Here -->
@@ -23,13 +25,15 @@
         </div>
 
         <form class="checkout-layout-grid" id="checkoutForm">
+            <input type="hidden" id="custLocation" name="location" value="">
             <!-- Left Column: Stacked Form Cards -->
             <div class="checkout-forms-column">
 
                 <!-- Card 1: Contact & Delivery -->
                 <div class="checkout-card">
                     <h2>Contact &amp; delivery</h2>
-                    <p class="checkout-card-sub">Enter the delivery details required to place this order.</p>
+                    <p class="checkout-card-sub" id="checkoutAuthNotice">Please sign in to place an order and save your
+                        delivery addresses.</p>
 
                     <div class="checkout-grid-2">
                         <div class="checkout-field">
@@ -46,8 +50,9 @@
                         </div>
 
                         <div class="checkout-field">
-                            <label for="custEmail">Email</label>
-                            <input type="email" id="custEmail" name="email" placeholder="you@example.com">
+                            <label for="custEmail">Email (Gmail)</label>
+                            <input type="email" id="custEmail" name="email" placeholder="you@example.com" readonly
+                                style="background-color: var(--bg-search);">
                         </div>
 
                         <div class="checkout-field">
@@ -73,15 +78,26 @@
 
                         <div class="checkout-field">
                             <label for="checkoutCoupon">Coupon code</label>
-                            <div class="checkout-coupon-input">
-                                <input type="text" id="checkoutCoupon" name="coupon" placeholder="Optional">
+                            <div class="checkout-coupon-input" style="display: flex; gap: 8px;">
+                                <input type="text" id="checkoutCoupon" name="coupon" placeholder="Optional"
+                                    style="flex: 1;">
+                                <button type="button" id="applyCheckoutCouponBtn" class="forest-pill-btn"
+                                    style="padding: 10px 14px; font-size: 12.5px;">Apply</button>
                                 <button type="button" id="checkoutClearCoupon" class="coupon-clear-text">Clear</button>
                             </div>
                         </div>
 
-                        <div class="checkout-field">
-                            <label for="custAddress">Address</label>
-                            <textarea id="custAddress" name="address" rows="3" placeholder="House/Flat #, Street, Block..." required></textarea>
+                        <div class="checkout-field" style="grid-column: span 2;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <label for="custAddress" style="margin-bottom:0;">Address</label>
+                                <select id="previousAddressSelect"
+                                    style="font-size: 12px; padding: 4px 8px; border-radius: 6px; display: none;">
+                                    <option value="">-- Select from previous addresses --</option>
+                                </select>
+                            </div>
+                            <textarea id="custAddress" name="address" rows="3"
+                                placeholder="House/Flat #, Street, Block..." required></textarea>
                         </div>
 
                         <div class="checkout-field">
@@ -116,17 +132,19 @@
                     <div class="checkout-grid-2">
                         <div class="checkout-field">
                             <label for="deliveryInstructions">Delivery instructions</label>
-                            <textarea id="deliveryInstructions" name="deliveryInstructions" rows="3" placeholder="Gate code, nearest landmark..."></textarea>
+                            <textarea id="deliveryInstructions" name="deliveryInstructions" rows="3"
+                                placeholder="Gate code, nearest landmark..."></textarea>
                         </div>
                         <div class="checkout-field">
                             <label for="orderNotes">Order notes</label>
-                            <textarea id="orderNotes" name="orderNotes" rows="3" placeholder="Special handling notes..."></textarea>
+                            <textarea id="orderNotes" name="orderNotes" rows="3"
+                                placeholder="Special handling notes..."></textarea>
                         </div>
                     </div>
 
-                    <div class="save-address-bar">
-                        <span>Sign in to save this address for future orders.</span>
-                        <a href="#" class="outline-pill-btn small-pill">Account</a>
+                    <div class="save-address-bar" id="saveAddressBarContainer">
+                        <span id="authPromptText">Sign in to save this address for future orders.</span>
+                        <button type="button" id="authActionBtn" class="outline-pill-btn small-pill">Sign In</button>
                     </div>
                 </div>
 
@@ -158,32 +176,18 @@
 
                 <div class="summary-line top-items-line">
                     <span>Items</span>
-                    <strong id="checkoutItemsCount">3</strong>
+                    <strong id="checkoutItemsCount">0</strong>
                 </div>
 
                 <!-- Mini Itemized List -->
                 <div class="checkout-mini-items" id="checkoutMiniItems">
-                    <div class="mini-item-row">
-                        <div class="mini-item-info">
-                            <h4>Farm Fresh Golden | 12 Eggs Pack</h4>
-                            <span>Rs 467 &times; 1</span>
-                        </div>
-                        <strong class="mini-item-price">Rs 467</strong>
-                    </div>
-
-                    <div class="mini-item-row">
-                        <div class="mini-item-info">
-                            <h4>Farm Fresh Omega3 | 30 Eggs Tray</h4>
-                            <span>Rs 1,250 &times; 2</span>
-                        </div>
-                        <strong class="mini-item-price">Rs 2,500</strong>
-                    </div>
+                    <!-- Dynamic Items -->
                 </div>
 
                 <div class="summary-rows">
                     <div class="summary-line">
                         <span>Subtotal</span>
-                        <strong id="checkoutSubtotal">Rs 2,967</strong>
+                        <strong id="checkoutSubtotal">Rs 0</strong>
                     </div>
                     <div class="summary-line">
                         <span>Delivery</span>
@@ -193,10 +197,10 @@
 
                 <div class="summary-total-line">
                     <span>Total</span>
-                    <strong id="checkoutTotal">Rs 2,967</strong>
+                    <strong id="checkoutTotal">Rs 0</strong>
                 </div>
 
-                <button type="submit" class="forest-pill-btn full-width-btn">Confirm order</button>
+                <button type="submit" id="confirmOrderBtn" class="forest-pill-btn full-width-btn">Confirm order</button>
             </aside>
         </form>
 
@@ -234,4 +238,5 @@
     <script src="layout.js"></script>
     <script src="script.js"></script>
 </body>
+
 </html>

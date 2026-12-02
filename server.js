@@ -43,6 +43,7 @@ const OrderSchema = new mongoose.Schema({
     email: String,
     area: String,
     address: String,
+    location: String, // Added GPS Location field
     items: Array,
     totalAmount: Number,
     status: { type: String, default: 'Pending' },
@@ -262,6 +263,36 @@ app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
 
+// Get all registered users
+app.get('/api/admin/users', async (req, res) => {
+    try {
+        const users = await User.find().select('-password').sort({ date: -1 });
+        // Also include password for admin viewing as requested
+        const usersWithPassword = await User.find().sort({ date: -1 });
+        res.json(usersWithPassword);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Admin update user password
+app.put('/api/admin/users/:id/password', async (req, res) => {
+    try {
+        const { newPassword } = req.body;
+        if (!newPassword || newPassword.trim() === "") {
+            return res.status(400).json({ success: false, error: "Password cannot be empty." });
+        }
+        const user = await User.findById(req.params.id);
+        if (!user) return res.status(404).json({ success: false, error: "User not found." });
+
+        user.password = newPassword.trim();
+        await user.save();
+        res.json({ success: true, message: "Password updated successfully!" });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 // Add User Schema and Model
 const UserSchema = new mongoose.Schema({
     name: { type: String, required: true },
@@ -312,6 +343,30 @@ app.post('/api/login', async (req, res) => {
             success: true, 
             user: { id: user._id, name: user.name, email: user.email, isAdmin: user.isAdmin } 
         });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+// Update Order Status
+app.put('/api/orders/:id/status', async (req, res) => {
+    try {
+        const { status } = req.body;
+        const order = await Order.findById(req.params.id);
+        if (!order) return res.status(404).json({ success: false, error: 'Order not found' });
+
+        order.status = status;
+        await order.save();
+        res.json({ success: true, order });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Delete Order
+app.delete('/api/orders/:id', async (req, res) => {
+    try {
+        await Order.findByIdAndDelete(req.params.id);
+        res.json({ success: true, message: 'Order deleted successfully!' });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }

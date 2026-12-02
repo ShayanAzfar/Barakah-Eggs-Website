@@ -322,7 +322,12 @@ function openAuthModal() {
                 </div>
                 <div style="margin-bottom: 22px;">
                     <label style="font-size: 13px; font-weight: 600; color: var(--text-dark); display: block; margin-bottom: 6px;">Password</label>
-                    <input type="password" id="authPassword" placeholder="Enter your password" required style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-input); border-radius: 8px; font-size: 14px; outline: none;">
+                    <div style="position: relative;">
+                        <input type="password" id="authPassword" placeholder="Enter your password" required style="width: 100%; padding: 11px 40px 11px 14px; border: 1px solid var(--border-input); border-radius: 8px; font-size: 14px; outline: none;">
+                        <button type="button" id="togglePasswordBtn" aria-label="Toggle Password Visibility" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 15px;">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
                 <button type="submit" id="authSubmitBtn" style="width: 100%; background: var(--green-primary); color: white; border: none; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer;">Sign In</button>
             </form>
@@ -334,6 +339,18 @@ function openAuthModal() {
 
     document.body.appendChild(overlay);
 
+    // Eye Icon Toggle Logic
+    const passwordInput = document.getElementById("authPassword");
+    const togglePwdBtn = document.getElementById("togglePasswordBtn");
+    togglePwdBtn.addEventListener("click", () => {
+        const isHidden = passwordInput.type === "password";
+        passwordInput.type = isHidden ? "text" : "password";
+        togglePwdBtn.innerHTML = isHidden
+            ? '<i class="fa-regular fa-eye-slash"></i>'
+            : '<i class="fa-regular fa-eye"></i>';
+    });
+
+    // Mode Switch Logic (Sign In <-> Register)
     let isRegister = false;
     const title = document.getElementById("authModalTitle");
     const nameGroup = document.getElementById("nameFieldGroup");
@@ -356,6 +373,7 @@ function openAuthModal() {
         if (e.target === overlay) overlay.remove();
     });
 
+    // Form Submission Logic
     document.getElementById("authForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = document.getElementById("authEmail").value.trim();

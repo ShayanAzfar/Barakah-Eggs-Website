@@ -5,9 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Fresh Eggs</title>
-    <!-- <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"> -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
@@ -219,11 +216,9 @@
             .admin-shell {
                 grid-template-columns: 1fr;
             }
-
             .admin-variants-box {
                 grid-column: span 1;
             }
-
             .admin-option-row {
                 grid-template-columns: 1fr;
             }
@@ -238,21 +233,18 @@
         <aside class="admin-sidebar">
             <h3>Admin Dashboard</h3>
             <nav class="admin-nav">
-                <a href="#products-section" class="active" data-section="products-section"><i
-                        class="fa-solid fa-box"></i> Manage Products</a>
-                <a href="#categories-section" data-section="categories-section"><i class="fa-solid fa-list"></i>
-                    Categories</a>
-                <a href="#orders-section" data-section="orders-section"><i class="fa-solid fa-cart-shopping"></i>
-                    Customer Orders</a>
-                <a href="#messages-section" data-section="messages-section"><i class="fa-solid fa-envelope"></i> Contact
-                    Messages</a>
-                <a href="#newsletter-section" data-section="newsletter-section"><i class="fa-solid fa-users"></i>
-                    Newsletter List</a>
+                <a href="#users-section" data-section="users-section"><i class="fa-solid fa-user-group"></i> Registered Users</a>
+                <a href="#products-section" class="active" data-section="products-section"><i class="fa-solid fa-box"></i> Manage Products</a>
+                <a href="#categories-section" data-section="categories-section"><i class="fa-solid fa-list"></i> Categories</a>
+                <a href="#orders-section" data-section="orders-section"><i class="fa-solid fa-cart-shopping"></i> Customer Orders</a>
+                <a href="#messages-section" data-section="messages-section"><i class="fa-solid fa-envelope"></i> Contact Messages</a>
+                <a href="#newsletter-section" data-section="newsletter-section"><i class="fa-solid fa-users"></i> Newsletter List</a>
                 <a href="main.html" class="back-store"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
             </nav>
         </aside>
 
         <main>
+            <!-- Products Section -->
             <section id="products-section" class="admin-card admin-section">
                 <h2 id="productFormHeading">Add &amp; Manage Products</h2>
 
@@ -290,20 +282,17 @@
                     <div class="admin-variants-box">
                         <div class="admin-variants-header">
                             <label>Pack Sizes / Variants (Optional)</label>
-                            <button type="button" id="addOptionRowBtn" class="admin-btn-red">+ Add Size /
-                                Option</button>
+                            <button type="button" id="addOptionRowBtn" class="admin-btn-red">+ Add Size / Option</button>
                         </div>
                         <p style="font-size: 12px; color: var(--text-muted);">
-                            Leave empty to use the single Base Price above, or add custom options (e.g., "1 x 12",
-                            "Large", "30 Eggs Tray").
+                            Leave empty to use single Base Price above, or add custom options.
                         </p>
                         <div id="productOptionsContainer"></div>
                     </div>
 
                     <div style="grid-column: span 2; display: flex; gap: 10px; margin-top: 6px;">
                         <button type="submit" id="saveProductBtn" class="admin-btn-primary">Save Product</button>
-                        <button type="button" id="cancelEditBtn" class="outline-pill-btn" style="display: none;">Cancel
-                            Edit</button>
+                        <button type="button" id="cancelEditBtn" class="outline-pill-btn" style="display: none;">Cancel Edit</button>
                     </div>
                 </form>
 
@@ -319,22 +308,19 @@
                         </tr>
                     </thead>
                     <tbody id="adminProductsBody">
-                        <tr>
-                            <td colspan="5">Loading products...</td>
-                        </tr>
+                        <tr><td colspan="5">Loading products...</td></tr>
                     </tbody>
                 </table>
             </section>
 
+            <!-- Categories Section -->
             <section id="categories-section" class="admin-card admin-section" style="display: none;">
                 <h2>Manage Categories</h2>
                 <div style="display: flex; gap: 10px; max-width: 480px; margin-bottom: 18px;">
-                    <input type="text" id="newCategoryInput" placeholder="New Category Name"
-                        style="flex: 1; padding: 10px 14px; border: 1px solid var(--border-input); border-radius: 10px;">
+                    <input type="text" id="newCategoryInput" placeholder="New Category Name" style="flex: 1; padding: 10px 14px; border: 1px solid var(--border-input); border-radius: 10px;">
                     <button type="button" id="addCategoryBtn" class="admin-btn-primary">Add Category</button>
                 </div>
-                <ul id="categoryDisplayList"
-                    style="list-style: disc; padding-left: 20px; color: var(--text-main); line-height: 2;">
+                <ul id="categoryDisplayList" style="list-style: disc; padding-left: 20px; color: var(--text-main); line-height: 2;">
                     <li>55/56 grams Eggs</li>
                     <li>58/59 grams Eggs</li>
                     <li>61/62 grams Eggs</li>
@@ -342,6 +328,7 @@
                 </ul>
             </section>
 
+            <!-- Customer Orders Section -->
             <section id="orders-section" class="admin-card admin-section" style="display: none;">
                 <h2>Customer Orders</h2>
                 <table class="admin-table">
@@ -356,13 +343,35 @@
                         </tr>
                     </thead>
                     <tbody id="adminOrdersBody">
-                        <tr>
-                            <td colspan="6">Loading orders...</td>
-                        </tr>
+                        <tr><td colspan="6">Loading orders...</td></tr>
                     </tbody>
                 </table>
             </section>
 
+            <!-- Registered Users Section (New) -->
+            <section id="users-section" class="admin-card admin-section" style="display: none;">
+                <h2>Registered Store Users</h2>
+                <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px;">
+                    View all signed-up accounts, their Gmail addresses, passwords, order activities, and saved delivery addresses.
+                </p>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>User Name</th>
+                            <th>Gmail / Email</th>
+                            <th>Password</th>
+                            <th>Orders (Pending / Full)</th>
+                            <th>Saved Addresses</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersBody">
+                        <tr><td colspan="6">Loading users...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Contact Messages Section -->
             <section id="messages-section" class="admin-card admin-section" style="display: none;">
                 <h2>Contact Form Submissions</h2>
                 <table class="admin-table">
@@ -375,13 +384,12 @@
                         </tr>
                     </thead>
                     <tbody id="adminMessagesBody">
-                        <tr>
-                            <td colspan="4">Loading messages...</td>
-                        </tr>
+                        <tr><td colspan="4">Loading messages...</td></tr>
                     </tbody>
                 </table>
             </section>
 
+            <!-- Newsletter Section -->
             <section id="newsletter-section" class="admin-card admin-section" style="display: none;">
                 <h2>Newsletter Subscribers</h2>
                 <table class="admin-table">
@@ -392,16 +400,44 @@
                         </tr>
                     </thead>
                     <tbody id="adminNewsletterBody">
-                        <tr>
-                            <td colspan="2">Loading subscribers...</td>
-                        </tr>
+                        <tr><td colspan="2">Loading subscribers...</td></tr>
                     </tbody>
                 </table>
             </section>
         </main>
     </div>
 
+    <!-- Password Edit Modal -->
+    <div id="passwordModalOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
+        <div style="background: white; width: 90%; max-width: 380px; padding: 25px; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+            <h3 style="margin-top: 0; font-size: 1.2rem; color: var(--text-dark);">Change User Password</h3>
+            <p id="modalUserEmail" style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;"></p>
+            <form id="changePasswordForm">
+                <input type="hidden" id="modalUserId">
+                <div class="checkout-field" style="margin-bottom: 16px;">
+                    <label for="newAdminPassword">New Password</label>
+                    <input type="text" id="newAdminPassword" placeholder="Enter new password" required style="width: 100%; padding: 10px; border: 1px solid var(--border-input); border-radius: 8px;">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="admin-btn-primary" style="flex: 1;">Update Password</button>
+                    <button type="button" id="closePwdModalBtn" class="clear-filters-btn" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="footer-placeholder"></div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModalOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
+        <div style="background: white; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative;">
+            <button type="button" id="closeOrderModalBtn" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin-top: 0; font-size: 1.3rem; color: var(--text-dark); border-bottom: 1px solid var(--border-light); padding-bottom: 12px; margin-bottom: 20px;">Complete Order Details</h3>
+            <div id="orderDetailsContent" style="font-size: 13.5px; color: var(--text-main); line-height: 1.6;">
+                <!-- Dynamic Content -->
+            </div>
+        </div>
+    </div>
 
     <script src="layout.js"></script>
     <script>
@@ -415,8 +451,10 @@
             setupCategoryManager();
             loadProducts();
             loadOrders();
+            loadUsers();
             loadMessages();
             loadSubscribers();
+            setupPasswordModal();
         });
 
         function setupTabs() {
@@ -489,12 +527,7 @@
                 const image = row.querySelector(".opt-image").value.trim() || defaultImage;
 
                 if (size && !isNaN(price) && price > 0) {
-                    options.push({
-                        size: size,
-                        fullLabel: size,
-                        price: price,
-                        image: image
-                    });
+                    options.push({ size: size, fullLabel: size, price: price, image: image });
                 }
             });
 
@@ -546,7 +579,7 @@
                     }
                 } catch (err) {
                     console.error(err);
-                    alert("Server connection error. Make sure node server.js is running.");
+                    alert("Server connection error.");
                 }
             });
         }
@@ -599,7 +632,7 @@
                 });
             } catch (err) {
                 console.error(err);
-                tbody.innerHTML = '<tr><td colspan="5">Failed to load products. Make sure node server.js is running.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5">Failed to load products.</td></tr>';
             }
         }
 
@@ -637,9 +670,7 @@
             try {
                 const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
                 const result = await res.json();
-                if (result.success) {
-                    loadProducts();
-                }
+                if (result.success) loadProducts();
             } catch (err) {
                 console.error(err);
                 alert("Failed to delete product.");
@@ -679,25 +710,274 @@
                     return;
                 }
 
-                tbody.innerHTML = orders.map(o => `
-                    <tr>
-                        <td>#${o._id.slice(-6).toUpperCase()}</td>
+                window.adminOrdersCache = orders;
+
+                tbody.innerHTML = orders.map((o, index) => `
+                    <tr class="order-row-item" data-index="${index}" style="cursor: pointer;" title="Click to view full checkout details">
+                        <td>#${o._id ? o._id.slice(-6).toUpperCase() : 'N/A'}</td>
                         <td>
                             <strong>${o.name || "N/A"}</strong><br>
-                            <small>${o.phone || ""}</small>
+                            <small>${o.email || ""}</small>
                         </td>
                         <td>
                             ${(o.items || []).map(i => `${i.name} (&times;${i.quantity})`).join("<br>")}<br>
                             <small style="color: var(--text-muted);">${o.area || ""} - ${o.address || ""}</small>
                         </td>
                         <td><strong>Rs. ${Number(o.totalAmount || 0).toLocaleString()}</strong></td>
-                        <td>${o.status || "Pending"}</td>
+                        <td><span class="order-status-pill">${o.status || "Pending"}</span></td>
                         <td>${new Date(o.date).toLocaleDateString()}</td>
                     </tr>
                 `).join("");
+
+                tbody.querySelectorAll(".order-row-item").forEach(tr => {
+                    tr.addEventListener("click", () => {
+                        const idx = tr.dataset.index;
+                        const order = window.adminOrdersCache[idx];
+                        showOrderDetailsModal(order);
+                    });
+                });
             } catch (err) {
                 tbody.innerHTML = '<tr><td colspan="6">Failed to load orders.</td></tr>';
             }
+        }
+
+        function showOrderDetailsModal(o) {
+            const modal = document.getElementById("orderModalOverlay");
+            const content = document.getElementById("orderDetailsContent");
+
+            const itemsHtml = (o.items || []).map(i => `
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border-light);">
+                    <span>${i.name} (&times; ${i.quantity})</span>
+                    <strong>Rs. ${(i.price * i.quantity).toLocaleString()}</strong>
+                </div>
+            `).join("");
+
+            content.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; background: var(--bg-body); padding: 16px; border-radius: 12px;">
+                    <div><strong>Order ID:</strong> #${o._id ? o._id.toUpperCase() : 'N/A'}</div>
+                    <div><strong>Date:</strong> ${new Date(o.date).toLocaleString()}</div>
+                    <div><strong>Customer Name:</strong> ${o.name || "N/A"}</div>
+                    <div><strong>Mobile / WhatsApp:</strong> +92 ${o.phone || "N/A"}</div>
+                    <div><strong>Email (Gmail):</strong> ${o.email || "N/A"}</div>
+                    <div><strong>City:</strong> ${o.city || "Karachi"}</div>
+                    <div><strong>Area:</strong> ${o.area || "N/A"}</div>
+                    <div><strong>Address Label:</strong> ${o.addressLabel || "Home"}</div>
+                    <div><strong>Payment Method:</strong> ${o.paymentMethod ? o.paymentMethod.toUpperCase() : "COD"}</div>
+                    <div><strong>Coupon Used:</strong> ${o.coupon || "None"}</div>
+                    <div><strong>Order Status:</strong> <span id="modalCurrentStatus" style="color: var(--green-primary); font-weight: 650;">${o.status || "Pending"}</span></div>
+                </div>
+
+                <!-- Admin Status Control Bar -->
+                <div style="margin-bottom: 20px; background: var(--bg-body); padding: 14px; border-radius: 12px; border: 1px solid var(--border-light);">
+                    <strong style="display: block; margin-bottom: 8px; color: var(--text-dark); font-size: 13.5px;">Update Order Status:</strong>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <button type="button" class="admin-status-btn" data-status="Confirmed" style="background: #2196F3; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Confirm</button>
+                        <button type="button" class="admin-status-btn" data-status="Out for Delivery" style="background: #ff9800; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Out for Delivery</button>
+                        <button type="button" class="admin-status-btn" data-status="Fulfilled" style="background: var(--green-primary); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Fulfilled</button>
+                        <button type="button" class="admin-delete-order-btn" style="background: #d32f2f; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: auto;">Delete Order</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <strong style="display: block; margin-bottom: 4px; color: var(--text-dark);">Delivery Address &amp; Map:</strong>
+                    <p style="background: var(--white); padding: 10px; border: 1px solid var(--border-light); border-radius: 8px; margin-bottom: 8px;">${o.address || "N/A"}</p>
+                    
+                    ${o.location ? `
+                        <div style="background: var(--green-tint); padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(46, 125, 50, 0.2);">
+                            <span style="font-size: 13px; color: var(--green-dark);"><i class="fa-solid fa-map-pin" style="margin-right: 6px;"></i> GPS Pinned: <strong>${o.location}</strong></span>
+                            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.location)}" target="_blank" class="admin-btn-primary" style="text-decoration: none; padding: 6px 14px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; background-color: var(--green-primary);">
+                                <i class="fa-solid fa-map-location-dot"></i> View in Google Maps
+                            </a>
+                        </div>
+                    ` : `
+                        <div style="background: var(--bg-body); padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 12.5px; color: var(--text-muted);">No GPS pin recorded.</span>
+                            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address + ', ' + (o.city || 'Karachi'))}" target="_blank" class="admin-btn-primary" style="text-decoration: none; padding: 6px 14px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-map-location-dot"></i> Search on Map
+                            </a>
+                        </div>
+                    `}
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <strong style="display: block; margin-bottom: 4px; color: var(--text-dark);">Ordered Items:</strong>
+                    <div style="background: var(--white); padding: 10px; border: 1px solid var(--border-light); border-radius: 8px;">
+                        ${itemsHtml}
+                        <div style="display: flex; justify-content: space-between; padding-top: 10px; margin-top: 6px; border-top: 2px solid var(--border-light); font-size: 14px;">
+                            <strong>Total Amount:</strong>
+                            <strong style="color: var(--green-primary);">Rs. ${Number(o.totalAmount || 0).toLocaleString()}</strong>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Attach event listeners for status updates and deletion
+            content.querySelectorAll(".admin-status-btn").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const newStatus = btn.dataset.status;
+                    await updateOrderStatus(o._id, newStatus);
+                });
+            });
+
+            content.querySelector(".admin-delete-order-btn").addEventListener("click", async () => {
+                if (confirm("Are you sure you want to permanently delete this order?")) {
+                    await deleteOrder(o._id);
+                }
+            });
+
+            modal.style.display = "flex";
+        }
+
+        async function updateOrderStatus(orderId, status) {
+            try {
+                const res = await fetch(`/api/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    document.getElementById("modalCurrentStatus").textContent = status;
+                    alert(`Order status updated to "${status}"!`);
+                    loadOrders(); // Refresh table
+                } else {
+                    alert("Failed to update status.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Server connection error.");
+            }
+        }
+
+        async function deleteOrder(orderId) {
+            try {
+                const res = await fetch(`/api/orders/${orderId}`, { method: 'DELETE' });
+                const result = await res.json();
+                if (result.success) {
+                    alert("Order deleted successfully.");
+                    document.getElementById("orderModalOverlay").style.display = "none";
+                    loadOrders(); // Refresh table
+                } else {
+                    alert("Failed to delete order.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Server connection error.");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const closeOrderModalBtn = document.getElementById("closeOrderModalBtn");
+            const orderModalOverlay = document.getElementById("orderModalOverlay");
+            if (closeOrderModalBtn && orderModalOverlay) {
+                closeOrderModalBtn.addEventListener("click", () => orderModalOverlay.style.display = "none");
+                orderModalOverlay.addEventListener("click", (e) => {
+                    if (e.target === orderModalOverlay) orderModalOverlay.style.display = "none";
+                });
+            }
+        });
+
+        async function loadUsers() {
+            const tbody = document.getElementById("adminUsersBody");
+            try {
+                const [usersRes, ordersRes] = await Promise.all([
+                    fetch("/api/admin/users"),
+                    fetch("/api/orders")
+                ]);
+                const users = await usersRes.json();
+                const orders = await ordersRes.json();
+
+                if (!Array.isArray(users) || users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6">No registered users found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = users.map(u => {
+                    // Match user orders by email
+                    const userOrders = orders.filter(o => (o.email || "").toLowerCase() === (u.email || "").toLowerCase());
+                    const pendingCount = userOrders.filter(o => (o.status || "Pending").toLowerCase() === "pending").length;
+                    const fulfilledCount = userOrders.filter(o => (o.status || "").toLowerCase() === "fulfilled" || (o.status || "").toLowerCase() === "completed").length;
+
+                    // Get saved addresses from localStorage key if synced or fallback
+                    let savedAddrs = [];
+                    try {
+                        savedAddrs = JSON.parse(localStorage.getItem(`savedAddresses_${u.email.toLowerCase()}`)) || [];
+                    } catch {
+                        savedAddrs = [];
+                    }
+
+                    const addrsHtml = savedAddrs.length > 0
+                        ? savedAddrs.map(a => `&bull; <strong>${a.label}:</strong> ${a.full} (${a.city})`).join("<br>")
+                        : '<span style="color: var(--text-muted);">No saved addresses</span>';
+
+                    return `
+                        <tr>
+                            <td>
+                                <strong>${u.name}</strong>
+                                ${u.isAdmin ? '<br><span style="font-size:10px; background:var(--green-tint); color:var(--green-primary); padding:2px 6px; border-radius:4px; font-weight:600;">Admin</span>' : ''}
+                            </td>
+                            <td>${u.email}</td>
+                            <td><code>${u.password}</code></td>
+                            <td>
+                                <strong>Total: ${userOrders.length}</strong><br>
+                                <small style="color:var(--text-muted);">Pending: ${pendingCount} | Fulfilled: ${fulfilledCount}</small>
+                            </td>
+                            <td style="font-size: 12.5px; line-height: 1.4;">${addrsHtml}</td>
+                            <td>
+                                <button type="button" class="admin-btn-edit change-pwd-btn" data-id="${u._id}" data-email="${u.email}">Change Pwd</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+
+                // Attach password modal triggers
+                tbody.querySelectorAll(".change-pwd-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const userId = btn.dataset.id;
+                        const email = btn.dataset.email;
+                        document.getElementById("modalUserId").value = userId;
+                        document.getElementById("modalUserEmail").textContent = `Account: ${email}`;
+                        document.getElementById("newAdminPassword").value = "";
+                        document.getElementById("passwordModalOverlay").style.display = "flex";
+                    });
+                });
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="6">Failed to load users.</td></tr>';
+            }
+        }
+
+        function setupPasswordModal() {
+            const modal = document.getElementById("passwordModalOverlay");
+            const closeBtn = document.getElementById("closePwdModalBtn");
+            const form = document.getElementById("changePasswordForm");
+
+            closeBtn.addEventListener("click", () => modal.style.display = "none");
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const userId = document.getElementById("modalUserId").value;
+                const newPassword = document.getElementById("newAdminPassword").value.trim();
+
+                try {
+                    const res = await fetch(`/api/admin/users/${userId}/password`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ newPassword })
+                    });
+                    const result = await res.json();
+                    if (result.success) {
+                        alert("Password successfully updated!");
+                        modal.style.display = "none";
+                        loadUsers();
+                    } else {
+                        alert(result.error || "Failed to update password.");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("Server connection error.");
+                }
+            });
         }
 
         async function loadMessages() {
@@ -745,6 +1025,7 @@
                 tbody.innerHTML = '<tr><td colspan="2">Failed to load subscribers.</td></tr>';
             }
         }
+
         // Protect Admin Page
         const currentUser = JSON.parse(localStorage.getItem("loggedUser"));
         if (!currentUser || !currentUser.isAdmin) {

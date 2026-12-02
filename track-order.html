@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order | Fresh Eggs</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- Shared Header Loads Here -->
+    <div id="header-placeholder"></div>
+
+    <section class="checkout-page-section">
+        <div class="checkout-page-header">
+            <span class="section-tag">TRACKING</span>
+            <h1>Track your order</h1>
+            <p>Enter your Order ID (or the last 6 characters) below to check real-time delivery status.</p>
+        </div>
+
+        <div style="max-width: 680px; margin: 0 auto 40px auto; background: var(--white); padding: 24px; border-radius: 16px; border: 1px solid var(--border-light); box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="trackOrderInput" placeholder="Enter Order ID (e.g. 6B5D8B)" style="flex: 1; padding: 12px 16px; border: 1px solid var(--border-input); border-radius: 10px; font-size: 14px; text-transform: uppercase;">
+                <button type="button" id="trackOrderBtn" class="forest-pill-btn" style="padding: 12px 24px;">Track Order</button>
+            </div>
+        </div>
+
+        <div id="trackResultContainer" style="max-width: 680px; margin: 0 auto;">
+            <!-- Dynamic Tracking Result Will Appear Here -->
+        </div>
+    </section>
+
+    <!-- Shared Footer Load Here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="layout.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const trackBtn = document.getElementById("trackOrderBtn");
+            const trackInput = document.getElementById("trackOrderInput");
+
+            // Check if URL has ?id=
+            const urlParams = new URLSearchParams(window.location.search);
+            const queryId = urlParams.get("id");
+            if (queryId) {
+                trackInput.value = queryId;
+                fetchOrderDetails(queryId);
+            }
+
+            trackBtn.addEventListener("click", () => {
+                const id = trackInput.value.trim();
+                if (!id) {
+                    alert("Please enter an Order ID.");
+                    return;
+                }
+                fetchOrderDetails(id);
+            });
+        });
+
+        async function fetchOrderDetails(searchId) {
+            const container = document.getElementById("trackResultContainer");
+            container.innerHTML = `<p style="text-align: center; color: var(--text-muted); padding: 30px;">Searching order...</p>`;
+
+            try {
+                const res = await fetch("/api/orders");
+                const orders = await res.json();
+
+                const cleanSearch = searchId.replace(/^#/, "").toUpperCase();
+                const matchedOrder = orders.find(o => o._id.toUpperCase().includes(cleanSearch));
+
+                if (!matchedOrder) {
+                    container.innerHTML = `
+                        <div style="background: var(--white); padding: 30px; border-radius: 16px; border: 1px solid var(--border-light); text-align: center;">
+                            <i class="fa-solid fa-box-open" style="font-size: 36px; color: var(--text-muted); margin-bottom: 12px;"></i>
+                            <h3 style="color: var(--text-dark); margin-bottom: 6px;">Order Not Found</h3>
+                            <p style="font-size: 13.5px; color: var(--text-muted);">No order matched ID "${searchId}". Please check your confirmation message or account history.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const orderCode = "#" + matchedOrder._id.slice(-6).toUpperCase();
+                const itemsHtml = (matchedOrder.items || []).map(i => `
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border-light); font-size: 13.5px;">
+                        <span>${i.name} (&times; ${i.quantity})</span>
+                        <strong>Rs. ${(i.price * i.quantity).toLocaleString()}</strong>
+                    </div>
+                `).join("");
+
+                container.innerHTML = `
+                    <div style="background: var(--white); padding: 30px; border-radius: 16px; border: 1px solid var(--border-light); box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 16px; margin-bottom: 20px;">
+                            <div>
+                                <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">ORDER DETAILS</span>
+                                <h2 style="font-size: 1.3rem; color: var(--text-dark); margin-top: 2px;">Order ${orderCode}</h2>
+                            </div>
+                            <span style="background: var(--green-tint); color: var(--green-primary); padding: 6px 14px; border-radius: 50px; font-size: 12.5px; font-weight: 700;">${matchedOrder.status || "Pending"}</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; font-size: 13.5px; background: var(--bg-body); padding: 16px; border-radius: 12px;">
+                            <div><strong>Customer:</strong> ${matchedOrder.name}</div>
+                            <div><strong>Date:</strong> ${new Date(matchedOrder.date).toLocaleDateString()}</div>
+                            <div><strong>Phone:</strong> +92 ${matchedOrder.phone}</div>
+                            <div><strong>City / Area:</strong> ${matchedOrder.city || "Karachi"} - ${matchedOrder.area}</div>
+                            <div style="grid-column: span 2;"><strong>Delivery Address:</strong> ${matchedOrder.address}</div>
+                        </div>
+
+                        <div style="margin-bottom: 20px;">
+                            <strong style="display: block; margin-bottom: 8px; font-size: 13.5px; color: var(--text-dark);">Items Ordered:</strong>
+                            <div style="background: var(--bg-body); padding: 12px; border-radius: 12px;">
+                                ${itemsHtml}
+                                <div style="display: flex; justify-content: space-between; padding-top: 10px; margin-top: 6px; border-top: 2px solid var(--border-light);">
+                                    <strong>Total Amount:</strong>
+                                    <strong style="color: var(--green-primary);">Rs. ${Number(matchedOrder.totalAmount || 0).toLocaleString()}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="text-align: center;">
+                            <a href="my-account.html" class="outline-pill-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-user"></i> View All in My Account
+                            </a>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<p style="text-align: center; color: #d32f2f;">Server connection error while tracking order.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
