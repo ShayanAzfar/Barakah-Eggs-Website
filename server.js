@@ -69,11 +69,11 @@ async function seedInitialProducts() {
     if (count === 0) {
         await Product.insertMany([
             {
-                name: "Farm Fresh Eggs 55/56 grams",
+                name: "Barakah Eggs 55/56 grams",
                 price: 360,
                 category: "55/56 grams Eggs",
                 image: "imgs/barakah eggs.png",
-                description: "Standard farm fresh eggs sorted by size (55/56 grams, 21kg petti). Laid by healthy hens fed on 100% vegetarian feed with no antibiotics or hormones.",
+                description: "Standard Barakah eggs sorted by size (55/56 grams, 21kg petti). Laid by healthy hens fed on 100% vegetarian feed with no antibiotics or hormones.",
                 options: [
                     { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
                     { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 880, image: "imgs/barakah 1 x 30 eggs.png" },
@@ -81,11 +81,11 @@ async function seedInitialProducts() {
                 ]
             },
             {
-                name: "Farm Fresh Eggs 58/59 grams",
+                name: "Barakah Eggs 58/59 grams",
                 price: 360,
                 category: "58/59 grams Eggs",
                 image: "imgs/barakah eggs.png",
-                description: "Medium-large farm fresh eggs sorted by size (58/59 grams, 22kg petti) packed with natural nutrition and premium quality taste.",
+                description: "Medium-large Barakah eggs sorted by size (58/59 grams, 22kg petti) packed with natural nutrition and premium quality taste.",
                 options: [
                     { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
                     { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 900, image: "imgs/barakah 1 x 30 eggs.png" },
@@ -93,11 +93,11 @@ async function seedInitialProducts() {
                 ]
             },
             {
-                name: "Farm Fresh Eggs 61/62 grams",
+                name: "Barakah Eggs 61/62 grams",
                 price: 370,
                 category: "61/62 grams Eggs",
                 image: "imgs/barakah eggs.png",
-                description: "Large premium farm fresh eggs sorted by size (61/62 grams, 23kg petti) perfect for daily family nutrition and baking needs.",
+                description: "Large premium Barakah eggs sorted by size (61/62 grams, 23kg petti) perfect for daily family nutrition and baking needs.",
                 options: [
                     { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 370, image: "imgs/barakah 1 x 12 eggs.png" },
                     { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 920, image: "imgs/barakah 1 x 30 eggs.png" },
@@ -222,8 +222,8 @@ app.post('/api/newsletter', async (req, res) => {
 app.post('/api/orders', async (req, res) => {
     try {
         const newOrder = new Order(req.body);
-        await newOrder.save();
-        res.json({ success: true, message: 'Order placed successfully!' });
+        const savedOrder = await newOrder.save();
+        res.json({ success: true, message: 'Order placed successfully!', orderId: savedOrder._id });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }

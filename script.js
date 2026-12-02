@@ -81,7 +81,7 @@ function initCartSystem() {
         if (!card) return;
 
         const id = card.dataset.id;
-        const name = card.dataset.name || card.querySelector(".product-title, .shop-card-title")?.textContent.trim() || "Farm Fresh Eggs";
+        const name = card.dataset.name || card.querySelector(".product-title, .shop-card-title")?.textContent.trim() || "Barakah Eggs";
         const priceText = card.dataset.price || card.querySelector(".product-price, .shop-card-price")?.textContent.replace(/[^0-9]/g, "") || "467";
         const price = parseInt(priceText, 10);
         const image = card.querySelector("img")?.src || "imgs/barakah eggs.png";
@@ -937,16 +937,32 @@ function initCheckoutSystem() {
 
             const formData = new FormData(checkoutForm);
             const customerData = Object.fromEntries(formData.entries());
-            const cart = getCart();
+            const discount = parseFloat(localStorage.getItem("appliedDiscount") || 0);
 
             const currentSubtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            const currentDiscount = parseFloat(localStorage.getItem("appliedDiscount") || 0);
-            const currentFinalTotal = currentSubtotal - Math.round(currentSubtotal * currentDiscount);
+            const shippingFee = currentSubtotal > 1000 ? 0 : 150;
+            const taxAmount = 0;
+            const discountAmount = Math.round(currentSubtotal * discount);
+            const currentFinalTotal = currentSubtotal + shippingFee + taxAmount - discountAmount;
 
             const orderPayload = {
-                ...customerData,
+                name: customerData.name || currentUser.name,
+                email: customerData.email || currentUser.email,
+                phone: customerData.phone || "",
+                city: customerData.city || "Karachi",
+                area: customerData.area || "",
+                address: customerData.address || "",
+                addressLabel: customerData.addressLabel || "Home",
+                paymentMethod: customerData.paymentMethod || "cod",
+                coupon: typedCoupon || null,
                 items: cart,
-                totalAmount: currentFinalTotal
+                subtotal: currentSubtotal,
+                shipping: shippingFee,
+                tax: taxAmount,
+                discount: discountAmount,
+                totalAmount: currentFinalTotal,
+                date: new Date().toISOString(),
+                status: "Pending"
             };
 
             const storageKey = `savedAddresses_${currentUser.email.toLowerCase()}`;
@@ -978,7 +994,19 @@ function initCheckoutSystem() {
                 });
                 const result = await response.json();
                 if (result.success) {
-                    const generatedId = result.orderId || "FRESH" + Math.floor(100000 + Math.random() * 900000);
+                    // Fetch orders or use the returned order id if the backend provides it.
+                    // If the backend returns result.orderId or result.id, use that, otherwise fetch the latest order.
+                    let realOrderId = result.orderId || result.id;
+
+                    if (!realOrderId) {
+                        const ordersRes = await fetch('/api/orders');
+                        const allOrders = await ordersRes.json();
+                        if (allOrders.length > 0) {
+                            realOrderId = allOrders[0]._id; // Latest order
+                        }
+                    }
+
+                    const generatedId = realOrderId || "FRESH" + Math.floor(100000 + Math.random() * 900000);
 
                     // Display Order Success Popup Modal
                     showOrderSuccessPopup(generatedId, "Pending");

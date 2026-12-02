@@ -109,7 +109,7 @@ function initLayout() {
                     <img src="imgs/barakah_eggs_logo_transparent.png" alt="Fresh Eggs Logo">
                 </div>
                 <p class="footer-desc">
-                    We are committed to providing farm fresh, nutritious and high-quality eggs to your family every day.
+                    We are committed to providing Barakah, nutritious and high-quality eggs to your family every day.
                 </p>
                 <div class="social-links">
                     <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
@@ -156,7 +156,7 @@ function initLayout() {
         </div>
 
         <div class="footer-bottom">
-            <p>&copy; 2026 | Fresh Eggs. All Rights Reserved.</p>
+            <p>&copy; 2026 | Barakah Eggs. All Rights Reserved.</p>
         </div>
     </footer>
 
