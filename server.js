@@ -261,3 +261,58 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
+
+// Add User Schema and Model
+const UserSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    password: { type: String, required: true }, // In production, hash this with bcrypt!
+    isAdmin: { type: Boolean, default: false },
+    date: { type: Date, default: Date.now }
+});
+const User = mongoose.model('User', UserSchema);
+
+// Register Endpoint
+app.post('/api/register', async (req, res) => {
+    try {
+        const { name, email, password } = req.body;
+        
+        // Check if user already exists
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({ success: false, error: 'Email is already registered.' });
+        }
+
+        // Set admin status if email matches designated admin or first account
+        const isAdmin = email === 'admin@barakah.com.pk' || email === 'saba.ali.azfar@gmail.com';
+
+        const newUser = new User({ name, email, password, isAdmin });
+        await newUser.save();
+
+        res.json({ 
+            success: true, 
+            user: { id: newUser._id, name: newUser.name, email: newUser.email, isAdmin: newUser.isAdmin } 
+        });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Login Endpoint
+app.post('/api/login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        
+        const user = await User.findOne({ email, password });
+        if (!user) {
+            return res.status(400).json({ success: false, error: 'Invalid email or password.' });
+        }
+
+        res.json({ 
+            success: true, 
+            user: { id: user._id, name: user.name, email: user.email, isAdmin: user.isAdmin } 
+        });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});

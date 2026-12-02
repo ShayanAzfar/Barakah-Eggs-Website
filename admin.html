@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,6 +20,7 @@
             gap: 28px;
             align-items: start;
         }
+
         .admin-sidebar {
             background: var(--white);
             border: 1px solid var(--border-light);
@@ -26,6 +28,7 @@
             padding: 20px 16px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
         }
+
         .admin-sidebar h3 {
             font-size: 17px;
             font-weight: 700;
@@ -34,11 +37,13 @@
             margin-bottom: 12px;
             border-bottom: 1px solid var(--border-light);
         }
+
         .admin-nav {
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
+
         .admin-nav a {
             display: flex;
             align-items: center;
@@ -51,18 +56,21 @@
             color: var(--text-main);
             transition: background-color 0.2s, color 0.2s;
         }
+
         .admin-nav a:hover,
         .admin-nav a.active {
             background-color: var(--green-tint);
             color: var(--green-primary);
             font-weight: 600;
         }
+
         .admin-nav a.back-store {
             margin-top: 12px;
             padding-top: 14px;
             border-top: 1px solid var(--border-light);
             color: var(--text-muted);
         }
+
         .admin-card {
             background: var(--white);
             border: 1px solid var(--border-light);
@@ -70,18 +78,21 @@
             padding: 28px 32px;
             box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
         }
+
         .admin-card h2 {
             font-size: 1.45rem;
             font-weight: 700;
             color: var(--text-dark);
             margin-bottom: 20px;
         }
+
         .admin-card h3 {
             font-size: 1.1rem;
             font-weight: 700;
             color: var(--text-dark);
             margin: 30px 0 14px 0;
         }
+
         .admin-variants-box {
             grid-column: span 2;
             border: 1px solid var(--border-light);
@@ -89,6 +100,7 @@
             border-radius: 12px;
             padding: 16px 18px;
         }
+
         .admin-variants-header {
             display: flex;
             justify-content: space-between;
@@ -96,11 +108,13 @@
             gap: 12px;
             margin-bottom: 6px;
         }
+
         .admin-variants-header label {
             font-size: 13.5px;
             font-weight: 700;
             color: var(--text-dark);
         }
+
         .admin-option-row {
             display: grid;
             grid-template-columns: 2fr 1.4fr 2.4fr auto;
@@ -108,6 +122,7 @@
             margin-top: 10px;
             align-items: center;
         }
+
         .admin-option-row input {
             width: 100%;
             padding: 9px 12px;
@@ -116,6 +131,7 @@
             font-size: 13px;
             background: var(--white);
         }
+
         .admin-btn-primary {
             background-color: var(--blue-primary);
             color: var(--white);
@@ -126,9 +142,11 @@
             font-weight: 600;
             cursor: pointer;
         }
+
         .admin-btn-primary:hover {
             background-color: var(--blue-hover);
         }
+
         .admin-btn-red {
             background-color: var(--green-primary);
             color: var(--white);
@@ -139,9 +157,11 @@
             font-weight: 600;
             cursor: pointer;
         }
+
         .admin-btn-red:hover {
             background-color: var(--green-dark);
         }
+
         .admin-btn-edit {
             background-color: var(--orange-end);
             color: var(--white);
@@ -153,6 +173,7 @@
             cursor: pointer;
             margin-right: 4px;
         }
+
         .admin-btn-del {
             background-color: var(--green-primary);
             color: var(--white);
@@ -163,11 +184,13 @@
             font-weight: 600;
             cursor: pointer;
         }
+
         .admin-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 13.5px;
         }
+
         .admin-table th {
             text-align: left;
             padding: 12px;
@@ -176,11 +199,13 @@
             font-weight: 600;
             border-bottom: 1px solid var(--border-light);
         }
+
         .admin-table td {
             padding: 12px;
             border-bottom: 1px solid var(--border-light);
             vertical-align: middle;
         }
+
         .admin-thumb {
             width: 46px;
             height: 46px;
@@ -189,13 +214,23 @@
             border: 1px solid var(--border-light);
             background: var(--white);
         }
+
         @media (max-width: 900px) {
-            .admin-shell { grid-template-columns: 1fr; }
-            .admin-variants-box { grid-column: span 1; }
-            .admin-option-row { grid-template-columns: 1fr; }
+            .admin-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-variants-box {
+                grid-column: span 1;
+            }
+
+            .admin-option-row {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
+
 <body>
     <div id="header-placeholder"></div>
 
@@ -203,11 +238,16 @@
         <aside class="admin-sidebar">
             <h3>Admin Dashboard</h3>
             <nav class="admin-nav">
-                <a href="#products-section" class="active" data-section="products-section"><i class="fa-solid fa-box"></i> Manage Products</a>
-                <a href="#categories-section" data-section="categories-section"><i class="fa-solid fa-list"></i> Categories</a>
-                <a href="#orders-section" data-section="orders-section"><i class="fa-solid fa-cart-shopping"></i> Customer Orders</a>
-                <a href="#messages-section" data-section="messages-section"><i class="fa-solid fa-envelope"></i> Contact Messages</a>
-                <a href="#newsletter-section" data-section="newsletter-section"><i class="fa-solid fa-users"></i> Newsletter List</a>
+                <a href="#products-section" class="active" data-section="products-section"><i
+                        class="fa-solid fa-box"></i> Manage Products</a>
+                <a href="#categories-section" data-section="categories-section"><i class="fa-solid fa-list"></i>
+                    Categories</a>
+                <a href="#orders-section" data-section="orders-section"><i class="fa-solid fa-cart-shopping"></i>
+                    Customer Orders</a>
+                <a href="#messages-section" data-section="messages-section"><i class="fa-solid fa-envelope"></i> Contact
+                    Messages</a>
+                <a href="#newsletter-section" data-section="newsletter-section"><i class="fa-solid fa-users"></i>
+                    Newsletter List</a>
                 <a href="main.html" class="back-store"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
             </nav>
         </aside>
@@ -250,17 +290,20 @@
                     <div class="admin-variants-box">
                         <div class="admin-variants-header">
                             <label>Pack Sizes / Variants (Optional)</label>
-                            <button type="button" id="addOptionRowBtn" class="admin-btn-red">+ Add Size / Option</button>
+                            <button type="button" id="addOptionRowBtn" class="admin-btn-red">+ Add Size /
+                                Option</button>
                         </div>
                         <p style="font-size: 12px; color: var(--text-muted);">
-                            Leave empty to use the single Base Price above, or add custom options (e.g., "1 x 12", "Large", "30 Eggs Tray").
+                            Leave empty to use the single Base Price above, or add custom options (e.g., "1 x 12",
+                            "Large", "30 Eggs Tray").
                         </p>
                         <div id="productOptionsContainer"></div>
                     </div>
 
                     <div style="grid-column: span 2; display: flex; gap: 10px; margin-top: 6px;">
                         <button type="submit" id="saveProductBtn" class="admin-btn-primary">Save Product</button>
-                        <button type="button" id="cancelEditBtn" class="outline-pill-btn" style="display: none;">Cancel Edit</button>
+                        <button type="button" id="cancelEditBtn" class="outline-pill-btn" style="display: none;">Cancel
+                            Edit</button>
                     </div>
                 </form>
 
@@ -276,7 +319,9 @@
                         </tr>
                     </thead>
                     <tbody id="adminProductsBody">
-                        <tr><td colspan="5">Loading products...</td></tr>
+                        <tr>
+                            <td colspan="5">Loading products...</td>
+                        </tr>
                     </tbody>
                 </table>
             </section>
@@ -284,10 +329,12 @@
             <section id="categories-section" class="admin-card admin-section" style="display: none;">
                 <h2>Manage Categories</h2>
                 <div style="display: flex; gap: 10px; max-width: 480px; margin-bottom: 18px;">
-                    <input type="text" id="newCategoryInput" placeholder="New Category Name" style="flex: 1; padding: 10px 14px; border: 1px solid var(--border-input); border-radius: 10px;">
+                    <input type="text" id="newCategoryInput" placeholder="New Category Name"
+                        style="flex: 1; padding: 10px 14px; border: 1px solid var(--border-input); border-radius: 10px;">
                     <button type="button" id="addCategoryBtn" class="admin-btn-primary">Add Category</button>
                 </div>
-                <ul id="categoryDisplayList" style="list-style: disc; padding-left: 20px; color: var(--text-main); line-height: 2;">
+                <ul id="categoryDisplayList"
+                    style="list-style: disc; padding-left: 20px; color: var(--text-main); line-height: 2;">
                     <li>55/56 grams Eggs</li>
                     <li>58/59 grams Eggs</li>
                     <li>61/62 grams Eggs</li>
@@ -309,7 +356,9 @@
                         </tr>
                     </thead>
                     <tbody id="adminOrdersBody">
-                        <tr><td colspan="6">Loading orders...</td></tr>
+                        <tr>
+                            <td colspan="6">Loading orders...</td>
+                        </tr>
                     </tbody>
                 </table>
             </section>
@@ -326,7 +375,9 @@
                         </tr>
                     </thead>
                     <tbody id="adminMessagesBody">
-                        <tr><td colspan="4">Loading messages...</td></tr>
+                        <tr>
+                            <td colspan="4">Loading messages...</td>
+                        </tr>
                     </tbody>
                 </table>
             </section>
@@ -341,7 +392,9 @@
                         </tr>
                     </thead>
                     <tbody id="adminNewsletterBody">
-                        <tr><td colspan="2">Loading subscribers...</td></tr>
+                        <tr>
+                            <td colspan="2">Loading subscribers...</td>
+                        </tr>
                     </tbody>
                 </table>
             </section>
@@ -692,6 +745,13 @@
                 tbody.innerHTML = '<tr><td colspan="2">Failed to load subscribers.</td></tr>';
             }
         }
+        // Protect Admin Page
+        const currentUser = JSON.parse(localStorage.getItem("loggedUser"));
+        if (!currentUser || !currentUser.isAdmin) {
+            alert("Access denied. Administrator login required.");
+            window.location.href = "main.html";
+        }
     </script>
 </body>
+
 </html>

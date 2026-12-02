@@ -73,7 +73,6 @@ function initLayout() {
                 <a href="main.html" class="link">Home</a>
                 <a href="about.html" class="link">About</a>
                 <a href="benefits.html" class="link">Benefits</a>
-              <!--  <a href="certifications.html" class="link">Certifications</a> -->
                 <a href="shop.html" class="link">Shop</a>
                 <a href="contact.html" class="link">Contact</a>
             </div>
@@ -84,7 +83,10 @@ function initLayout() {
                     <button type="button" class="icon-btn" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></button>
                     <span class="cart-badge" id="wishlistCount" style="background-color: #e74c3c;">0</span>
                 </a>
-                <button class="icon-btn" aria-label="Account"><i class="fa-regular fa-user"></i></button>
+                <div class="account-menu-container" style="position: relative; display: inline-block;">
+                    <button class="icon-btn" id="accountMenuBtn" aria-label="Account"><i class="fa-regular fa-user"></i></button>
+                    <div class="account-dropdown-menu" id="accountDropdown"></div>
+                </div>
                 <a href="cart.html">
                     <div class="cart-wrapper" id="cartToggleBtn">
                         <button class="icon-btn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i></button>
@@ -253,4 +255,133 @@ function initLayout() {
             }
         });
     }
+
+    // 7. Account Menu & Authentication Modal System
+    const accountBtn = document.getElementById("accountMenuBtn");
+    const accountDropdown = document.getElementById("accountDropdown");
+
+    if (accountBtn && accountDropdown) {
+        function renderAccountDropdown() {
+            const user = JSON.parse(localStorage.getItem("loggedUser"));
+            if (user) {
+                accountDropdown.innerHTML = `
+                    <div style="padding: 12px 16px; border-bottom: 1px solid var(--border-light); margin-bottom: 6px;">
+                        <strong style="display: block; color: var(--text-dark); font-size: 14px;">${user.name}</strong>
+                        <small style="color: var(--text-muted); font-size: 12px;">${user.email}</small>
+                    </div>
+                    <a href="my-account.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--text-main); text-decoration: none; font-size: 13.5px;"><i class="fa-regular fa-user"></i> My Account</a>
+                    ${user.isAdmin ? '<a href="admin.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--green-primary); text-decoration: none; font-size: 13.5px; font-weight: 600;"><i class="fa-solid fa-gauge"></i> Admin Dashboard</a>' : ''}
+                    <button type="button" id="logoutBtn" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; width: 100%; background: none; border: none; color: #dc2626; text-align: left; font-size: 13.5px; cursor: pointer;"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+                `;
+                document.getElementById("logoutBtn").addEventListener("click", () => {
+                    localStorage.removeItem("loggedUser");
+                    window.location.href = "main.html";
+                });
+            } else {
+                accountDropdown.innerHTML = `
+                    <button type="button" id="openAuthModalBtn" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; width: 100%; background: none; border: none; color: var(--text-dark); text-align: left; font-size: 13.5px; font-weight: 600; cursor: pointer;"><i class="fa-solid fa-right-to-bracket"></i> Sign In / Register</button>
+                `;
+                document.getElementById("openAuthModalBtn").addEventListener("click", openAuthModal);
+            }
+        }
+
+        renderAccountDropdown();
+
+        accountBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            accountDropdown.classList.toggle("active");
+        });
+
+        document.addEventListener("click", () => {
+            accountDropdown.classList.remove("active");
+        });
+    }
+}
+
+function openAuthModal() {
+    if (document.getElementById("authModalOverlay")) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "authModalOverlay";
+    overlay.style.cssText = "position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 99999;";
+    
+    overlay.innerHTML = `
+        <div style="background: white; width: 90%; max-width: 400px; border-radius: 16px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); position: relative;">
+            <button type="button" id="closeAuthModal" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-muted);"><i class="fa-solid fa-xmark"></i></button>
+            <div style="text-align: center; margin-bottom: 22px;">
+                <h3 id="authModalTitle" style="color: var(--text-dark); font-size: 1.4rem;">Sign In</h3>
+            </div>
+            <form id="authForm">
+                <div id="nameFieldGroup" style="display: none; margin-bottom: 14px;">
+                    <label style="font-size: 13px; font-weight: 600; color: var(--text-dark); display: block; margin-bottom: 6px;">Full Name</label>
+                    <input type="text" id="authName" placeholder="Enter your full name" style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-input); border-radius: 8px; font-size: 14px; outline: none;">
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <label style="font-size: 13px; font-weight: 600; color: var(--text-dark); display: block; margin-bottom: 6px;">Email Address</label>
+                    <input type="email" id="authEmail" placeholder="Enter your email" required style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-input); border-radius: 8px; font-size: 14px; outline: none;">
+                </div>
+                <div style="margin-bottom: 22px;">
+                    <label style="font-size: 13px; font-weight: 600; color: var(--text-dark); display: block; margin-bottom: 6px;">Password</label>
+                    <input type="password" id="authPassword" placeholder="Enter your password" required style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-input); border-radius: 8px; font-size: 14px; outline: none;">
+                </div>
+                <button type="submit" id="authSubmitBtn" style="width: 100%; background: var(--green-primary); color: white; border: none; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer;">Sign In</button>
+            </form>
+            <p style="text-align: center; margin-top: 18px; font-size: 13.5px; color: var(--text-muted);">
+                <span id="authTogglePrompt">Don't have an account?</span> <a href="#" id="authToggleLink" style="color: var(--green-primary); font-weight: 600; text-decoration: none;">Register</a>
+            </p>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    let isRegister = false;
+    const title = document.getElementById("authModalTitle");
+    const nameGroup = document.getElementById("nameFieldGroup");
+    const submitBtn = document.getElementById("authSubmitBtn");
+    const togglePrompt = document.getElementById("authTogglePrompt");
+    const toggleLink = document.getElementById("authToggleLink");
+
+    toggleLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        isRegister = !isRegister;
+        title.textContent = isRegister ? "Create Account" : "Sign In";
+        nameGroup.style.display = isRegister ? "block" : "none";
+        submitBtn.textContent = isRegister ? "Register" : "Sign In";
+        togglePrompt.textContent = isRegister ? "Already have an account?" : "Don't have an account?";
+        toggleLink.textContent = isRegister ? "Sign In" : "Register";
+    });
+
+    document.getElementById("closeAuthModal").addEventListener("click", () => overlay.remove());
+    overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) overlay.remove();
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value.trim();
+        const name = document.getElementById("authName")?.value.trim() || "";
+
+        const endpoint = isRegister ? "/api/register" : "/api/login";
+        const payload = isRegister ? { name, email, password } : { email, password };
+
+        try {
+            const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const result = await res.json();
+            if (result.success) {
+                localStorage.setItem("loggedUser", JSON.stringify(result.user));
+                alert(isRegister ? "Registration successful!" : "Signed in successfully!");
+                window.location.reload();
+            } else {
+                alert(result.error || "Authentication failed.");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Server connection error.");
+        }
+    });
 }
