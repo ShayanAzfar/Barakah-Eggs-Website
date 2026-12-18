@@ -2,6 +2,12 @@
 // FRESH EGGS E-COMMERCE JAVASCRIPT
 // ==========================================
 
+const VALID_COUPONS = {
+    // Add your coupons here later, e.g., "SAVE10": 0.10
+};
+
+let PRODUCTS_CATALOG = {};
+
 document.addEventListener("DOMContentLoaded", async () => {
     initCitySelector();
     initCartSystem();
@@ -25,11 +31,7 @@ function initCitySelector() {
     if (savedCity && selectedCitySpan) {
         selectedCitySpan.textContent = savedCity;
         document.querySelectorAll(".city-dropdown-list li").forEach(li => {
-            if (li.textContent.trim() === savedCity) {
-                li.classList.add("selected");
-            } else {
-                li.classList.remove("selected");
-            }
+            li.classList.toggle("selected", li.textContent.trim() === savedCity);
         });
     }
 
@@ -48,8 +50,9 @@ function initCitySelector() {
 // ------------------------------------------
 function getCart() {
     try {
-        return JSON.parse(localStorage.getItem("freshEggsCart")) || [];
-    } catch (e) {
+        const parsed = JSON.parse(localStorage.getItem("freshEggsCart"));
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
         return [];
     }
 }
@@ -61,11 +64,11 @@ function saveCart(cart) {
 
 function updateCartBadge() {
     const cart = getCart();
-    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const totalItems = cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
     document.querySelectorAll(".cart-badge").forEach(badge => {
         badge.textContent = totalItems;
-        badge.style.display = "flex";
+        badge.style.display = totalItems > 0 ? "flex" : "none";
     });
 }
 
@@ -74,19 +77,20 @@ function initCartSystem() {
 
     document.addEventListener("click", (e) => {
         const addBtn = e.target.closest(".add-to-cart-btn, .shop-add-btn");
-        if (!addBtn) return;
-        if (addBtn.tagName === "A") return;
+        if (!addBtn || addBtn.tagName === "A") return;
 
         const card = addBtn.closest(".product-card, .shop-card");
         if (!card) return;
 
         const id = card.dataset.id;
-        const name = card.dataset.name || card.querySelector(".product-title, .shop-card-title")?.textContent.trim() || "Barakah Eggs";
-        const priceText = card.dataset.price || card.querySelector(".product-price, .shop-card-price")?.textContent.replace(/[^0-9]/g, "") || "467";
-        const price = parseInt(priceText, 10);
-        const image = card.querySelector("img")?.src || "imgs/barakah eggs.png";
+        if (!id) return;
 
-        let cart = getCart();
+        const name = card.dataset.name || card.querySelector(".product-title, .shop-card-title")?.textContent.trim() || "Barakah Eggs";
+        const priceText = card.dataset.price || card.querySelector(".product-price, .shop-card-price")?.textContent.replace(/[^0-9]/g, "") || "360";
+        const price = parseInt(priceText, 10) || 360;
+        const image = card.querySelector("img")?.src || "/imgs/barakah eggs.png";
+
+        const cart = getCart();
         const existing = cart.find(item => item.id === id);
         if (existing) {
             existing.quantity += 1;
@@ -155,12 +159,12 @@ function renderCartPage() {
     if (!container) return;
 
     const cart = getCart();
-    const discount = parseFloat(localStorage.getItem("appliedDiscount") || 0);
+    const discount = parseFloat(localStorage.getItem("appliedDiscount") || "0") || 0;
     const proceedBtn = document.querySelector(".order-summary-card .forest-pill-btn");
 
     if (cart.length === 0) {
         container.innerHTML = `<div style="padding: 40px; text-align: center; color: var(--text-muted); grid-column: span 4;">Your cart is empty. <a href="shop.html" style="color: var(--green-primary); font-weight: 600;">Go shopping</a></div>`;
-        updateCartSummary(0, 0, 0);
+        updateCartSummary(0, 0, 0, 0);
 
         if (proceedBtn) {
             proceedBtn.style.opacity = "0.4";
@@ -178,17 +182,18 @@ function renderCartPage() {
         proceedBtn.onclick = null;
     }
 
-    let html = "";
     let subtotal = 0;
     let totalItemsCount = 0;
 
-    cart.forEach(item => {
-        const itemSubtotal = item.price * item.quantity;
+    const html = cart.map(item => {
+        const price = Number(item.price) || 0;
+        const qty = Number(item.quantity) || 1;
+        const itemSubtotal = price * qty;
         subtotal += itemSubtotal;
-        totalItemsCount += item.quantity;
+        totalItemsCount += qty;
 
-        html += `
-        <div class="cart-item-row" data-id="${item.id}" data-price="${item.price}">
+        return `
+        <div class="cart-item-row" data-id="${item.id}" data-price="${price}">
             <div class="cart-item-product">
                 <button type="button" class="remove-item-btn" aria-label="Remove item">
                     <i class="fa-solid fa-xmark"></i>
@@ -202,33 +207,35 @@ function renderCartPage() {
                 </div>
             </div>
 
-            <div class="cart-item-price">Rs ${item.price.toLocaleString()}</div>
+            <div class="cart-item-price">Rs ${price.toLocaleString()}</div>
 
             <div class="cart-item-qty">
                 <div class="qty-pill-control">
                     <button type="button" class="qty-btn minus-btn" aria-label="Decrease quantity">&minus;</button>
-                    <span class="qty-value">${item.quantity}</span>
+                    <span class="qty-value">${qty}</span>
                     <button type="button" class="qty-btn plus-btn" aria-label="Increase quantity">+</button>
                 </div>
             </div>
 
             <div class="cart-item-subtotal">Rs ${itemSubtotal.toLocaleString()}</div>
         </div>`;
-    });
+    }).join("");
 
     container.innerHTML = html;
     const discountAmount = Math.round(subtotal * discount);
-    const finalTotal = subtotal - discountAmount;
+    const finalTotal = Math.max(0, subtotal - discountAmount);
     updateCartSummary(totalItemsCount, subtotal, finalTotal, discountAmount);
 }
 
 function updateCartSummary(count, subtotal, total, discountAmount = 0) {
     const countEl = document.getElementById("summaryItemCount");
     const subtotalEl = document.getElementById("summarySubtotal");
+    const discountEl = document.getElementById("summaryDiscount");
     const totalEl = document.getElementById("summaryTotal");
 
     if (countEl) countEl.textContent = count;
     if (subtotalEl) subtotalEl.textContent = `Rs ${subtotal.toLocaleString()}`;
+    if (discountEl) discountEl.textContent = `- Rs ${discountAmount.toLocaleString()}`;
     if (totalEl) totalEl.textContent = `Rs ${total.toLocaleString()}`;
 }
 
@@ -280,7 +287,7 @@ function initShopFiltersAndSort() {
                 priceRange.value = priceRange.max;
                 if (maxPriceLabel) maxPriceLabel.textContent = priceRange.max;
             }
-            packCheckboxes.forEach(cb => cb.checked = false);
+            packCheckboxes.forEach(cb => { cb.checked = false; });
             if (sortSelect) sortSelect.value = "popular";
             filterAndSortProducts();
         });
@@ -301,9 +308,9 @@ function initShopFiltersAndSort() {
             const price = parseInt(card.dataset.price || "0", 10);
             const pack = card.dataset.pack || "12";
 
-            let matchesCategory = (currentCategory === "all" || cat === currentCategory);
-            let matchesPrice = (price <= maxPrice);
-            let matchesPack = (selectedPacks.length === 0 || selectedPacks.includes(pack));
+            const matchesCategory = (currentCategory === "all" || cat === currentCategory);
+            const matchesPrice = (price <= maxPrice);
+            const matchesPack = (selectedPacks.length === 0 || selectedPacks.includes(pack));
 
             if (matchesCategory && matchesPrice && matchesPack) {
                 card.style.display = "";
@@ -315,8 +322,8 @@ function initShopFiltersAndSort() {
 
         const sortVal = sortSelect ? sortSelect.value : "popular";
         cards.sort((a, b) => {
-            const priceA = parseInt(a.dataset.price || 0, 10);
-            const priceB = parseInt(b.dataset.price || 0, 10);
+            const priceA = parseInt(a.dataset.price || "0", 10);
+            const priceB = parseInt(b.dataset.price || "0", 10);
             const nameA = a.dataset.name || "";
             const nameB = b.dataset.name || "";
 
@@ -340,8 +347,9 @@ function initShopFiltersAndSort() {
 // ------------------------------------------
 function getWishlist() {
     try {
-        return JSON.parse(localStorage.getItem("freshEggsWishlist")) || [];
-    } catch (e) {
+        const parsed = JSON.parse(localStorage.getItem("freshEggsWishlist"));
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
         return [];
     }
 }
@@ -383,21 +391,18 @@ function initWishlistSystem() {
         e.stopPropagation();
 
         const card = wishBtn.closest(".shop-card, .product-card");
-        if (!card) return;
-
-        const id = card.dataset.id;
+        const id = card?.dataset.id;
         if (!id) return;
 
         let currentWishlist = getWishlist();
+        const icon = wishBtn.querySelector("i");
         if (currentWishlist.includes(id)) {
             currentWishlist = currentWishlist.filter(item => item !== id);
             wishBtn.classList.remove("active");
-            const icon = wishBtn.querySelector("i");
             if (icon) icon.className = "fa-regular fa-heart";
         } else {
             currentWishlist.push(id);
             wishBtn.classList.add("active");
-            const icon = wishBtn.querySelector("i");
             if (icon) icon.className = "fa-solid fa-heart";
         }
 
@@ -423,7 +428,6 @@ function renderWishlistPage() {
     if (!grid) return;
 
     const wishlist = getWishlist();
-
     if (wishlist.length === 0) {
         grid.innerHTML = `<div style="padding: 40px; text-align: center; color: var(--text-muted); grid-column: 1 / -1;">Your wishlist is empty. <a href="shop.html" style="color: var(--green-primary); font-weight: 600;">Go shopping</a></div>`;
         if (clearBtn) clearBtn.style.display = "none";
@@ -432,13 +436,12 @@ function renderWishlistPage() {
 
     if (clearBtn) clearBtn.style.display = "block";
 
-    let html = "";
-    wishlist.forEach(id => {
+    const html = wishlist.map(id => {
         const product = PRODUCTS_CATALOG[id];
-        if (!product) return;
-        const basePrice = product.options[0].price;
+        if (!product) return "";
+        const basePrice = product.options[0]?.price ?? product.price ?? 0;
 
-        html += `
+        return `
         <div class="shop-card" data-id="${product.id}" data-price="${basePrice}">
             <button type="button" class="wishlist-btn active" aria-label="Remove from wishlist">
                 <i class="fa-solid fa-heart"></i>
@@ -449,23 +452,22 @@ function renderWishlistPage() {
             <div class="shop-card-content">
                 <span class="shop-card-category">${product.category}</span>
                 <h3 class="shop-card-title"><a href="product.html?id=${product.id}" style="text-decoration: none; color: inherit;">${product.name}</a></h3>
-                <div class="shop-card-price">From Rs. ${basePrice.toLocaleString()}</div>
+                <div class="shop-card-price">From Rs. ${Number(basePrice).toLocaleString()}</div>
                 <div class="shop-card-actions">
                     <a href="product.html?id=${product.id}" class="shop-add-btn" style="text-align: center; text-decoration: none;">View Options</a>
                 </div>
             </div>
         </div>`;
-    });
+    }).join("");
 
     grid.innerHTML = html;
 }
-
-let PRODUCTS_CATALOG = {};
 
 async function initDynamicStoreProducts() {
     try {
         const res = await fetch('/api/products');
         const products = await res.json();
+        if (!Array.isArray(products)) return;
 
         PRODUCTS_CATALOG = {};
         products.forEach(p => {
@@ -476,9 +478,9 @@ async function initDynamicStoreProducts() {
                 image: p.image,
                 category: p.category,
                 price: p.price,
-                options: (p.options && p.options.length > 0) ? p.options : [
-                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: p.price, image: p.image }
-                ]
+                options: (Array.isArray(p.options) && p.options.length > 0)
+                    ? p.options
+                    : [{ size: "1 x 12", fullLabel: "1 x 12 Pack", price: p.price, image: p.image }]
             };
         });
 
@@ -501,7 +503,7 @@ async function initDynamicStoreProducts() {
                     <div class="shop-card-content">
                         <span class="shop-card-category">${prod.category}</span>
                         <h3 class="shop-card-title"><a href="product.html?id=${prod._id}" style="text-decoration: none; color: inherit;">${prod.name}</a></h3>
-                        <div class="shop-card-price">From Rs. ${prod.price.toLocaleString()}</div>
+                        <div class="shop-card-price">From Rs. ${Number(prod.price).toLocaleString()}</div>
                         <div class="shop-card-actions">
                             <a href="product.html?id=${prod._id}" class="shop-add-btn" style="text-align: center; text-decoration: none; display: block;">View Options</a>
                         </div>
@@ -541,7 +543,7 @@ function initProductDetailPage() {
             <span class="pd-size-check"><i class="fa-solid fa-check"></i></span>
             <img src="${opt.image}" alt="${opt.size}">
             <span class="pd-size-label">${opt.size}</span>
-            <span class="pd-size-price" style="font-size: 11px; color: var(--green-primary); font-weight: 600; margin-top: 2px;">Rs. ${opt.price.toLocaleString()}</span>
+            <span class="pd-size-price" style="font-size: 11px; color: var(--green-primary); font-weight: 600; margin-top: 2px;">Rs. ${Number(opt.price).toLocaleString()}</span>
         </div>
     `).join("");
 
@@ -565,7 +567,7 @@ function initProductDetailPage() {
                 <span class="pd-stock-badge"><i class="fa-solid fa-circle-check"></i> In Stock</span>
             </div>
 
-            <div class="pd-price" id="pdUnitPrice">Rs. ${product.options[0].price.toLocaleString()}</div>
+            <div class="pd-price" id="pdUnitPrice">Rs. ${Number(product.options[0].price).toLocaleString()}</div>
 
             <div class="pd-size-cards" id="pdSizeCards">
                 ${sizeCardsHtml}
@@ -590,7 +592,7 @@ function initProductDetailPage() {
                         <button type="button" class="qty-btn" id="pdPlusBtn" aria-label="Increase quantity">+</button>
                     </div>
                     <div class="pd-live-total">
-                        Total: <strong id="pdTotalPrice">Rs. ${product.options[0].price.toLocaleString()}</strong>
+                        Total: <strong id="pdTotalPrice">Rs. ${Number(product.options[0].price).toLocaleString()}</strong>
                     </div>
                 </div>
 
@@ -603,11 +605,11 @@ function initProductDetailPage() {
 
     function updateDisplay() {
         const opt = product.options[selectedIndex];
-        const total = opt.price * quantity;
+        const total = Number(opt.price) * quantity;
 
         document.getElementById("pdProductTitle").textContent = `${product.name} (${opt.size})`;
         document.getElementById("pdDescName").textContent = `${product.name} (${opt.size})`;
-        document.getElementById("pdUnitPrice").textContent = `Rs. ${opt.price.toLocaleString()}`;
+        document.getElementById("pdUnitPrice").textContent = `Rs. ${Number(opt.price).toLocaleString()}`;
         document.getElementById("pdMainImage").src = opt.image;
         document.getElementById("pdQtyValue").textContent = quantity;
         document.getElementById("pdTotalPrice").textContent = `Rs. ${total.toLocaleString()}`;
@@ -618,7 +620,7 @@ function initProductDetailPage() {
         card.addEventListener("click", () => {
             sizeCards.forEach(c => c.classList.remove("selected"));
             card.classList.add("selected");
-            selectedIndex = parseInt(card.dataset.index, 10);
+            selectedIndex = parseInt(card.dataset.index, 10) || 0;
             updateDisplay();
         });
     });
@@ -662,18 +664,18 @@ function initProductDetailPage() {
     const addBtn = document.getElementById("addToCartDynamicBtn");
     addBtn.addEventListener("click", () => {
         const selectedOption = product.options[selectedIndex];
-        const cartItemId = `${product.id}-${selectedOption.size.toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
+        const cartItemId = `${product.id}-${String(selectedOption.size).toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
 
-        let cart = getCart();
+        const cart = getCart();
         const existing = cart.find(i => i.id === cartItemId);
         if (existing) {
             existing.quantity += quantity;
         } else {
             cart.push({
                 id: cartItemId,
-                name: `${product.name} | ${selectedOption.fullLabel}`,
-                price: selectedOption.price,
-                quantity: quantity,
+                name: `${product.name} | ${selectedOption.fullLabel || selectedOption.size}`,
+                price: Number(selectedOption.price),
+                quantity,
                 image: selectedOption.image
             });
         }
@@ -693,10 +695,6 @@ function initProductDetailPage() {
 // 5. COUPON VALIDATION SYSTEM
 // ------------------------------------------
 function initCouponSystem() {
-    const validCoupons = {
-        // Add your future coupons here later, e.g., "SAVE10": 0.10
-    };
-
     const applyBtn = document.getElementById("applyCouponBtn");
     const couponInput = document.getElementById("cartCouponInput");
     const clearCouponBtn = document.getElementById("clearCouponBtn");
@@ -704,8 +702,8 @@ function initCouponSystem() {
     if (applyBtn && couponInput) {
         applyBtn.addEventListener("click", () => {
             const code = couponInput.value.trim().toUpperCase();
-            if (validCoupons[code] !== undefined) {
-                localStorage.setItem("appliedDiscount", validCoupons[code]);
+            if (Object.prototype.hasOwnProperty.call(VALID_COUPONS, code)) {
+                localStorage.setItem("appliedDiscount", VALID_COUPONS[code]);
                 alert(`Coupon "${code}" applied successfully!`);
                 renderCartPage();
             } else {
@@ -732,41 +730,44 @@ function initCheckoutSystem() {
     if (!miniItemsContainer) return;
 
     const cart = getCart();
-    let html = "";
     let subtotal = 0;
     let totalCount = 0;
 
-    cart.forEach(item => {
-        const itemSubtotal = item.price * item.quantity;
+    const html = cart.map(item => {
+        const price = Number(item.price) || 0;
+        const qty = Number(item.quantity) || 1;
+        const itemSubtotal = price * qty;
         subtotal += itemSubtotal;
-        totalCount += item.quantity;
+        totalCount += qty;
 
-        html += `
+        return `
         <div class="mini-item-row">
             <div class="mini-item-info">
                 <h4>${item.name}</h4>
-                <span>Rs ${item.price.toLocaleString()} &times; ${item.quantity}</span>
+                <span>Rs ${price.toLocaleString()} &times; ${qty}</span>
             </div>
             <strong class="mini-item-price">Rs ${itemSubtotal.toLocaleString()}</strong>
         </div>`;
-    });
+    }).join("");
 
     miniItemsContainer.innerHTML = html;
 
-    const discount = parseFloat(localStorage.getItem("appliedDiscount") || 0);
+    const discount = parseFloat(localStorage.getItem("appliedDiscount") || "0") || 0;
     const discountAmount = Math.round(subtotal * discount);
-    const finalTotal = subtotal - discountAmount;
+    const shippingFee = subtotal === 0 ? 0 : (subtotal > 1000 ? 0 : 150);
+    const finalTotal = Math.max(0, subtotal + shippingFee - discountAmount);
 
     const countEl = document.getElementById("checkoutItemsCount");
     const subtotalEl = document.getElementById("checkoutSubtotal");
+    const shippingEl = document.getElementById("checkoutShipping");
     const totalEl = document.getElementById("checkoutTotal");
 
     if (countEl) countEl.textContent = totalCount;
     if (subtotalEl) subtotalEl.textContent = `Rs ${subtotal.toLocaleString()}`;
+    if (shippingEl) shippingEl.textContent = shippingFee === 0 ? "FREE" : `Rs ${shippingFee.toLocaleString()}`;
     if (totalEl) totalEl.textContent = `Rs ${finalTotal.toLocaleString()}`;
 
-    // Check logged user state
-    const loggedUser = JSON.parse(localStorage.getItem("loggedUser"));
+    const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "null");
     const confirmBtn = document.getElementById("confirmOrderBtn");
     const authNotice = document.getElementById("checkoutAuthNotice");
     const authPromptText = document.getElementById("authPromptText");
@@ -780,7 +781,7 @@ function initCheckoutSystem() {
         if (authPromptText) authPromptText.textContent = `Your saved delivery addresses for ${loggedUser.email}:`;
         if (authActionBtn) authActionBtn.style.display = "none";
 
-        const storageKey = `savedAddresses_${loggedUser.email.toLowerCase()}`;
+        const storageKey = `savedAddresses_${String(loggedUser.email).toLowerCase()}`;
         let savedAddrs = [];
         try {
             savedAddrs = JSON.parse(localStorage.getItem(storageKey)) || [];
@@ -798,7 +799,7 @@ function initCheckoutSystem() {
                 prevAddrSelect.appendChild(opt);
             });
 
-            prevAddrSelect.addEventListener("change", () => {
+            prevAddrSelect.onchange = () => {
                 const idx = prevAddrSelect.value;
                 if (idx !== "") {
                     const chosen = savedAddrs[idx];
@@ -807,31 +808,28 @@ function initCheckoutSystem() {
                     if (chosen.label) document.getElementById("addressLabel").value = chosen.label;
                     if (chosen.city) document.getElementById("custCity").value = chosen.city;
                 }
-            });
+            };
         }
     } else {
         if (confirmBtn) {
-            confirmBtn.addEventListener("click", (e) => {
-                if (!JSON.parse(localStorage.getItem("loggedUser"))) {
+            confirmBtn.onclick = (e) => {
+                if (!JSON.parse(localStorage.getItem("loggedUser") || "null")) {
                     e.preventDefault();
                     alert("Please sign in or sign up to your account before confirming your order.");
                     if (typeof openAuthModal === "function") {
-                        openAuthModal('login');
+                        openAuthModal("login");
                     } else {
-                        const userIconBtn = document.querySelector("#userIconBtn, .fa-user");
-                        if (userIconBtn) userIconBtn.click();
+                        document.querySelector("#userIconBtn, .fa-user")?.click();
                     }
                 }
-            });
+            };
         }
 
         if (authActionBtn) {
-            authActionBtn.addEventListener("click", (e) => {
+            authActionBtn.onclick = (e) => {
                 e.preventDefault();
-                if (typeof openAuthModal === "function") {
-                    openAuthModal('login');
-                }
-            });
+                if (typeof openAuthModal === "function") openAuthModal("login");
+            };
         }
     }
 
@@ -839,55 +837,49 @@ function initCheckoutSystem() {
     const locationStatus = document.getElementById("locationPinStatus");
     const custLocationInput = document.getElementById("custLocation");
 
-    if (useLocationBtn && locationStatus) {
+    if (useLocationBtn && locationStatus && !useLocationBtn.dataset.bound) {
+        useLocationBtn.dataset.bound = "true";
         useLocationBtn.addEventListener("click", () => {
-            if (navigator.geolocation) {
-                locationStatus.textContent = "Detecting GPS location...";
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        const lat = position.coords.latitude.toFixed(4);
-                        const lng = position.coords.longitude.toFixed(4);
-                        locationStatus.textContent = `Pinned successfully! (${lat}, ${lng})`;
-                        useLocationBtn.innerHTML = `<i class="fa-solid fa-check"></i> Pinned`;
-                        useLocationBtn.style.color = "var(--green-primary)";
-
-                        if (custLocationInput) {
-                            custLocationInput.value = `${lat}, ${lng}`;
-                        }
-                    },
-                    () => {
-                        locationStatus.textContent = "Permission denied or unavailable.";
-                    }
-                );
-            } else {
+            if (!navigator.geolocation) {
                 locationStatus.textContent = "Geolocation not supported.";
+                return;
             }
+            locationStatus.textContent = "Detecting GPS location...";
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude.toFixed(4);
+                    const lng = position.coords.longitude.toFixed(4);
+                    locationStatus.textContent = `Pinned successfully! (${lat}, ${lng})`;
+                    useLocationBtn.innerHTML = `<i class="fa-solid fa-check"></i> Pinned`;
+                    useLocationBtn.style.color = "var(--green-primary)";
+                    if (custLocationInput) custLocationInput.value = `${lat}, ${lng}`;
+                },
+                () => {
+                    locationStatus.textContent = "Permission denied or unavailable.";
+                }
+            );
         });
     }
-
-    const validCoupons = {
-        // Add your future coupons here later
-    };
 
     const checkoutCouponInput = document.getElementById("checkoutCoupon");
     const applyCheckoutCouponBtn = document.getElementById("applyCheckoutCouponBtn");
     const checkoutClearCoupon = document.getElementById("checkoutClearCoupon");
 
-    const savedDiscount = parseFloat(localStorage.getItem("appliedDiscount") || 0);
-    if (savedDiscount > 0 && checkoutCouponInput) {
-        for (const [code, val] of Object.entries(validCoupons)) {
-            if (val === savedDiscount) {
+    if (discount > 0 && checkoutCouponInput) {
+        for (const [code, val] of Object.entries(VALID_COUPONS)) {
+            if (val === discount) {
                 checkoutCouponInput.value = code;
                 break;
             }
         }
     }
 
-    if (applyCheckoutCouponBtn && checkoutCouponInput) {
+    if (applyCheckoutCouponBtn && checkoutCouponInput && !applyCheckoutCouponBtn.dataset.bound) {
+        applyCheckoutCouponBtn.dataset.bound = "true";
         applyCheckoutCouponBtn.addEventListener("click", () => {
             const code = checkoutCouponInput.value.trim().toUpperCase();
-            if (validCoupons[code] !== undefined) {
-                localStorage.setItem("appliedDiscount", validCoupons[code]);
+            if (Object.prototype.hasOwnProperty.call(VALID_COUPONS, code)) {
+                localStorage.setItem("appliedDiscount", VALID_COUPONS[code]);
                 alert(`Coupon "${code}" applied successfully!`);
                 initCheckoutSystem();
             } else {
@@ -899,7 +891,8 @@ function initCheckoutSystem() {
         });
     }
 
-    if (checkoutClearCoupon && checkoutCouponInput) {
+    if (checkoutClearCoupon && checkoutCouponInput && !checkoutClearCoupon.dataset.bound) {
+        checkoutClearCoupon.dataset.bound = "true";
         checkoutClearCoupon.addEventListener("click", () => {
             localStorage.removeItem("appliedDiscount");
             checkoutCouponInput.value = "";
@@ -909,14 +902,21 @@ function initCheckoutSystem() {
     }
 
     const checkoutForm = document.getElementById("checkoutForm");
-    if (checkoutForm) {
+    if (checkoutForm && !checkoutForm.dataset.bound) {
+        checkoutForm.dataset.bound = "true";
         checkoutForm.addEventListener("submit", async (e) => {
             e.preventDefault();
 
+            const latestCart = getCart();
+            if (latestCart.length === 0) {
+                alert("Your cart is empty.");
+                return;
+            }
+
             const typedCoupon = checkoutCouponInput ? checkoutCouponInput.value.trim().toUpperCase() : "";
             if (typedCoupon !== "") {
-                if (validCoupons[typedCoupon] !== undefined) {
-                    localStorage.setItem("appliedDiscount", validCoupons[typedCoupon]);
+                if (Object.prototype.hasOwnProperty.call(VALID_COUPONS, typedCoupon)) {
+                    localStorage.setItem("appliedDiscount", VALID_COUPONS[typedCoupon]);
                 } else {
                     alert(`Invalid coupon code "${typedCoupon}". It has been automatically cleared.`);
                     localStorage.removeItem("appliedDiscount");
@@ -928,36 +928,37 @@ function initCheckoutSystem() {
                 localStorage.removeItem("appliedDiscount");
             }
 
-            const currentUser = JSON.parse(localStorage.getItem("loggedUser"));
+            const currentUser = JSON.parse(localStorage.getItem("loggedUser") || "null");
             if (!currentUser) {
                 alert("Please sign in or sign up to confirm your order.");
-                if (typeof openAuthModal === "function") openAuthModal('login');
+                if (typeof openAuthModal === "function") openAuthModal("login");
                 return;
             }
 
             const formData = new FormData(checkoutForm);
             const customerData = Object.fromEntries(formData.entries());
-            const discount = parseFloat(localStorage.getItem("appliedDiscount") || 0);
+            const activeDiscount = parseFloat(localStorage.getItem("appliedDiscount") || "0") || 0;
 
-            const currentSubtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            const shippingFee = currentSubtotal > 1000 ? 0 : 150;
+            const currentSubtotal = latestCart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0);
+            const currentShipping = currentSubtotal > 1000 ? 0 : 150;
             const taxAmount = 0;
-            const discountAmount = Math.round(currentSubtotal * discount);
-            const currentFinalTotal = currentSubtotal + shippingFee + taxAmount - discountAmount;
+            const discountAmount = Math.round(currentSubtotal * activeDiscount);
+            const currentFinalTotal = Math.max(0, currentSubtotal + currentShipping + taxAmount - discountAmount);
 
             const orderPayload = {
                 name: customerData.name || currentUser.name,
-                email: customerData.email || currentUser.email,
+                email: (customerData.email || currentUser.email || "").toLowerCase(),
                 phone: customerData.phone || "",
                 city: customerData.city || "Karachi",
                 area: customerData.area || "",
                 address: customerData.address || "",
                 addressLabel: customerData.addressLabel || "Home",
+                location: customerData.location || "",
                 paymentMethod: customerData.paymentMethod || "cod",
                 coupon: typedCoupon || null,
-                items: cart,
+                items: latestCart,
                 subtotal: currentSubtotal,
-                shipping: shippingFee,
+                shipping: currentShipping,
                 tax: taxAmount,
                 discount: discountAmount,
                 totalAmount: currentFinalTotal,
@@ -965,7 +966,7 @@ function initCheckoutSystem() {
                 status: "Pending"
             };
 
-            const storageKey = `savedAddresses_${currentUser.email.toLowerCase()}`;
+            const storageKey = `savedAddresses_${String(currentUser.email).toLowerCase()}`;
             let savedAddrs = [];
             try {
                 savedAddrs = JSON.parse(localStorage.getItem(storageKey)) || [];
@@ -980,41 +981,39 @@ function initCheckoutSystem() {
                 city: customerData.city || "Karachi"
             };
 
-            const isDuplicate = savedAddrs.some(a => a.full.toLowerCase() === newAddressObj.full.toLowerCase() && a.label === newAddressObj.label);
-            if (!isDuplicate) {
+            const isDuplicate = savedAddrs.some(
+                a => (a.full || "").toLowerCase() === (newAddressObj.full || "").toLowerCase() && a.label === newAddressObj.label
+            );
+            if (!isDuplicate && newAddressObj.full) {
                 savedAddrs.unshift(newAddressObj);
                 localStorage.setItem(storageKey, JSON.stringify(savedAddrs));
             }
 
             try {
-                const response = await fetch('/api/orders', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                const response = await fetch("/api/orders", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(orderPayload)
                 });
                 const result = await response.json();
                 if (result.success) {
-                    // Fetch orders or use the returned order id if the backend provides it.
-                    // If the backend returns result.orderId or result.id, use that, otherwise fetch the latest order.
                     let realOrderId = result.orderId || result.id;
-
                     if (!realOrderId) {
-                        const ordersRes = await fetch('/api/orders');
+                        const ordersRes = await fetch("/api/orders");
                         const allOrders = await ordersRes.json();
-                        if (allOrders.length > 0) {
-                            realOrderId = allOrders[0]._id; // Latest order
+                        if (Array.isArray(allOrders) && allOrders.length > 0) {
+                            realOrderId = allOrders[0]._id;
                         }
                     }
 
                     const generatedId = realOrderId || "FRESH" + Math.floor(100000 + Math.random() * 900000);
-
-                    // Display Order Success Popup Modal
                     showOrderSuccessPopup(generatedId, "Pending");
 
                     localStorage.removeItem("freshEggsCart");
                     localStorage.removeItem("appliedDiscount");
+                    updateCartBadge();
                 } else {
-                    alert("Error placing order.");
+                    alert(result.error || "Error placing order.");
                 }
             } catch (err) {
                 console.error(err);
@@ -1029,31 +1028,31 @@ function initCheckoutSystem() {
 // ------------------------------------------
 function initContactForm() {
     const contactForm = document.getElementById("contactMsgForm");
-    if (contactForm) {
-        contactForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const formData = new FormData(contactForm);
-            const data = Object.fromEntries(formData.entries());
+    if (!contactForm) return;
 
-            try {
-                const response = await fetch('/api/contact', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
-                const result = await response.json();
-                if (result.success) {
-                    alert("Thank you! Your message has been sent successfully.");
-                    contactForm.reset();
-                } else {
-                    alert("Error sending message.");
-                }
-            } catch (err) {
-                console.error(err);
-                alert("Server connection error.");
+    contactForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(contactForm);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            if (result.success) {
+                alert("Thank you! Your message has been sent successfully.");
+                contactForm.reset();
+            } else {
+                alert(result.error || "Error sending message.");
             }
-        });
-    }
+        } catch (err) {
+            console.error(err);
+            alert("Server connection error.");
+        }
+    });
 }
 
 // ------------------------------------------
@@ -1063,14 +1062,15 @@ async function loadCustomerAccountOrders() {
     const historyContainer = document.getElementById("customerOrderHistory");
     if (!historyContainer) return;
 
-    const loggedUser = JSON.parse(localStorage.getItem("loggedUser"));
+    const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "null");
     if (!loggedUser) return;
 
     try {
         const res = await fetch("/api/orders");
         const allOrders = await res.json();
-        const userOrders = allOrders.filter(o => (o.email || "").toLowerCase() === loggedUser.email.toLowerCase());
+        if (!Array.isArray(allOrders)) return;
 
+        const userOrders = allOrders.filter(o => (o.email || "").toLowerCase() === String(loggedUser.email).toLowerCase());
         if (userOrders.length === 0) {
             historyContainer.innerHTML = `<p style="color: var(--text-muted); padding: 20px;">No order history found.</p>`;
             return;
@@ -1079,7 +1079,7 @@ async function loadCustomerAccountOrders() {
         historyContainer.innerHTML = userOrders.map(o => `
             <div class="account-order-card" style="background: var(--white); border: 1px solid var(--border-light); border-radius: 12px; padding: 16px; margin-bottom: 14px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <strong>Order #${o._id.slice(-6).toUpperCase()}</strong>
+                    <strong>Order #${String(o._id || "").slice(-6).toUpperCase()}</strong>
                     <span style="font-size: 11.5px; background: var(--green-tint); color: var(--green-primary); padding: 3px 8px; border-radius: 6px; font-weight: 600;">${o.status || "Pending"}</span>
                 </div>
                 <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">${new Date(o.date).toLocaleDateString()}</div>
@@ -1101,7 +1101,7 @@ function showOrderSuccessPopup(orderId, status) {
     const existingModal = document.getElementById("orderSuccessModalOverlay");
     if (existingModal) existingModal.remove();
 
-    const shortId = orderId.slice(-6).toUpperCase();
+    const shortId = String(orderId || "").slice(-6).toUpperCase();
 
     const overlay = document.createElement("div");
     overlay.id = "orderSuccessModalOverlay";
