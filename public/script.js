@@ -88,7 +88,7 @@ function initCartSystem() {
         const name = card.dataset.name || card.querySelector(".product-title, .shop-card-title")?.textContent.trim() || "Barakah Eggs";
         const priceText = card.dataset.price || card.querySelector(".product-price, .shop-card-price")?.textContent.replace(/[^0-9]/g, "") || "360";
         const price = parseInt(priceText, 10) || 360;
-        const image = card.querySelector("img")?.src || "/imgs/barakah eggs.png";
+        const image = card.querySelector("img")?.src || "imgs/barakah eggs.png";
 
         const cart = getCart();
         const existing = cart.find(item => item.id === id);

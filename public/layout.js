@@ -66,7 +66,7 @@ function initLayout() {
             </button>
 
             <a href="main.html" class="logo">
-                <img src="/imgs/barakah_eggs_logo_transparent.png" alt="Fresh Eggs Logo">
+                <img src="imgs/barakah_eggs_logo_transparent.png" alt="Fresh Eggs Logo">
             </a>
 
             <div class="links">
@@ -106,7 +106,7 @@ function initLayout() {
             <!-- Col 1: Logo & Description -->
             <div class="footer-col brand-col">
                 <div class="footer-logos">
-                    <img src="/imgs/barakah_eggs_logo_transparent.png" alt="Fresh Eggs Logo">
+                    <img src="imgs/barakah_eggs_logo_transparent.png" alt="Fresh Eggs Logo">
                 </div>
                 <p class="footer-desc">
                     We are committed to providing Barakah, nutritious and high-quality eggs to your family every day.

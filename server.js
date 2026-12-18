@@ -55,7 +55,7 @@ const ProductSchema = new mongoose.Schema({
     name: { type: String, required: true },
     price: { type: Number, required: true },
     category: { type: String, required: true },
-    image: { type: String, default: '/imgs/barakah eggs.png' },
+    image: { type: String, default: 'imgs/barakah eggs.png' },
     description: { type: String, required: true },
     options: { type: Array, default: [] },
     date: { type: Date, default: Date.now }
@@ -79,36 +79,36 @@ async function seedInitialProducts() {
                 name: "Barakah Eggs 55/56 grams",
                 price: 360,
                 category: "55/56 grams Eggs",
-                image: "/imgs/barakah eggs.png",
+                image: "imgs/barakah eggs.png",
                 description: "Standard Barakah eggs sorted by size (55/56 grams, 21kg petti). Laid by healthy hens fed on 100% vegetarian feed with no antibiotics or hormones.",
                 options: [
-                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "/imgs/barakah 1 x 12 eggs.png" },
-                    { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 880, image: "/imgs/barakah 1 x 30 eggs.png" },
-                    { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 8800, image: "/imgs/barakah 12 x 30 eggs.png" }
+                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
+                    { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 880, image: "imgs/barakah 1 x 30 eggs.png" },
+                    { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 8800, image: "imgs/barakah 12 x 30 eggs.png" }
                 ]
             },
             {
                 name: "Barakah Eggs 58/59 grams",
                 price: 360,
                 category: "58/59 grams Eggs",
-                image: "/imgs/barakah eggs.png",
+                image: "imgs/barakah eggs.png",
                 description: "Medium-large Barakah eggs sorted by size (58/59 grams, 22kg petti) packed with natural nutrition and premium quality taste.",
                 options: [
-                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "/imgs/barakah 1 x 12 eggs.png" },
-                    { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 900, image: "/imgs/barakah 1 x 30 eggs.png" },
-                    { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9000, image: "/imgs/barakah 12 x 30 eggs.png" }
+                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 360, image: "imgs/barakah 1 x 12 eggs.png" },
+                    { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 900, image: "imgs/barakah 1 x 30 eggs.png" },
+                    { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9000, image: "imgs/barakah 12 x 30 eggs.png" }
                 ]
             },
             {
                 name: "Barakah Eggs 61/62 grams",
                 price: 370,
                 category: "61/62 grams Eggs",
-                image: "/imgs/barakah eggs.png",
+                image: "imgs/barakah eggs.png",
                 description: "Large premium Barakah eggs sorted by size (61/62 grams, 23kg petti) perfect for daily family nutrition and baking needs.",
                 options: [
-                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 370, image: "/imgs/barakah 1 x 12 eggs.png" },
-                    { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 920, image: "/imgs/barakah 1 x 30 eggs.png" },
-                    { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9200, image: "/imgs/barakah 12 x 30 eggs.png" }
+                    { size: "1 x 12", fullLabel: "1 x 12 Pack", price: 370, image: "imgs/barakah 1 x 12 eggs.png" },
+                    { size: "1 x 30", fullLabel: "1 x 30 Eggs Tray", price: 920, image: "imgs/barakah 1 x 30 eggs.png" },
+                    { size: "12 x 30", fullLabel: "12 x 30 Eggs Tray (Wholesale Petti)", price: 9200, image: "imgs/barakah 12 x 30 eggs.png" }
                 ]
             }
         ]);

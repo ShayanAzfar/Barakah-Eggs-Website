@@ -271,7 +271,7 @@
 
                     <div class="checkout-field">
                         <label for="prodImage">Product Image URL / File</label>
-                        <input type="text" id="prodImage" value="/imgs/barakah eggs.png" required>
+                        <input type="text" id="prodImage" value="imgs/barakah eggs.png" required>
                     </div>
 
                     <div class="checkout-field" style="grid-column: span 2;">
@@ -546,7 +546,7 @@
                 const name = document.getElementById("prodName").value.trim();
                 const basePrice = Number(document.getElementById("prodPrice").value);
                 const category = document.getElementById("prodCategory").value;
-                const image = document.getElementById("prodImage").value.trim() || "/imgs/barakah eggs.png";
+                const image = document.getElementById("prodImage").value.trim() || "imgs/barakah eggs.png";
                 const description = document.getElementById("prodDesc").value.trim();
                 const options = collectOptions(image);
 
@@ -587,7 +587,7 @@
         function resetProductForm() {
             editingProductId = null;
             document.getElementById("productForm").reset();
-            document.getElementById("prodImage").value = "/imgs/barakah eggs.png";
+            document.getElementById("prodImage").value = "imgs/barakah eggs.png";
             document.getElementById("productOptionsContainer").innerHTML = "";
             document.getElementById("productFormHeading").textContent = "Add & Manage Products";
             document.getElementById("saveProductBtn").textContent = "Save Product";
