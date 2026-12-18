@@ -3,6 +3,7 @@
 // ==========================================
 
 const VALID_COUPONS = {
+    "EGG10": 0.10
     // Add your coupons here later, e.g., "SAVE10": 0.10
 };
 
