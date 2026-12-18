@@ -14,9 +14,11 @@ Made Commercial Business Barakh Eggs Website, its for connecting the business to
 ### https://barakah-eggs-website.vercel.app/main.html
 
 ## Images:
-Desktop View:
+### Desktop View:
 <img width="1920" height="3685" alt="barakah-eggs-website vercel app_main html(pc)" src="https://github.com/user-attachments/assets/3c6e025e-0000-477b-b374-58b25eb63604" />
-Mobile View: 
+
+
+### Mobile View: 
 <img width="974" height="13018" alt="barakah-eggs-website vercel app_main html" src="https://github.com/user-attachments/assets/6af0c471-6bb7-4af8-aed7-5204e3b93810" />
 
 
