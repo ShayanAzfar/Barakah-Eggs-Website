@@ -124,9 +124,6 @@ function initLayout() {
                 <h3>Get in Touch</h3>
                 <ul style="list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted);">
                     <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Branch Address:</strong> FB Area, Near Mukka Chowk.</li>
-                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">WhatsApp:</strong> +92 300 1234567</li>
-                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Branch Contact:</strong> (021) 12345678</li>
-                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">UAN#:</strong> 111-000-123</li>
                     <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Email:</strong> info@barakah.com.pk</li>
                     <li><strong style="color: var(--text-dark);">Customer Support:</strong> 7 Days a Week, 10:00am - 09:00pm</li>
                 </ul>
