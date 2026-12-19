@@ -156,10 +156,6 @@ function initLayout() {
             <p>&copy; 2026 | Barakah Eggs. All Rights Reserved.</p>
         </div>
     </footer>
-
-    <a href="https://wa.me/923001234567?text=Hello%20Fresh%20Eggs!" class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">
-        <i class="fa-brands fa-whatsapp"></i>
-    </a>
     `;
 
     // 3. Inject Header & Footer into placeholders
