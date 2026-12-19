@@ -106,7 +106,7 @@ function initLayout() {
             <!-- Col 1: Logo & Description -->
             <div class="footer-col brand-col">
                 <div class="footer-logos">
-                    <img src="imgs/Barakah Logo/Barakah-text-logo-transparent.png" alt="Fresh Eggs Logo">
+                    <img src="imgs/Barakah Logo/2-main-transparent.png" alt="Fresh Eggs Logo">
                 </div>
                 <p class="footer-desc">
                     We are committed to providing Barakah, nutritious and high-quality eggs to your family every day.

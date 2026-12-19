@@ -744,16 +744,17 @@ body {
     align-items: center;
     gap: 15px;
     margin-bottom: 14px;
-    height: 48px;
-    width: 130px;
+    height: 82px;
+    width: 155px;
     overflow: hidden;
 }
 
 .footer-logos img {
-    width: 130px;
-    height: 130px;
+    width: 155px;
+    height: 155px;
     object-fit: contain;
     display: block;
+    transform: translateY(10px);
 }
 
 .footer-desc {
