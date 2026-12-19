@@ -198,12 +198,25 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 50px;
+    padding: 8px 50px;
+    min-height: 68px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 48px;
+    width: 130px;
+    overflow: hidden;
+    text-decoration: none;
 }
 
 .logo img {
-    height: 40px;
+    width: 130px;
+    height: 130px;
     object-fit: contain;
+    display: block;
 }
 
 .links {
@@ -325,8 +338,18 @@ body {
     }
 
     .nav2 {
-        padding: 12px 20px;
-        position: relative;
+        padding: 8px 20px;
+        min-height: 64px;
+    }
+
+    .logo {
+        height: 42px;
+        width: 112px;
+    }
+
+    .logo img {
+        width: 112px;
+        height: 112px;
     }
 
     .hamburger-btn {
@@ -720,12 +743,17 @@ body {
     display: flex;
     align-items: center;
     gap: 15px;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
+    height: 48px;
+    width: 130px;
+    overflow: hidden;
 }
 
 .footer-logos img {
-    height: 55px;
+    width: 130px;
+    height: 130px;
     object-fit: contain;
+    display: block;
 }
 
 .footer-desc {
