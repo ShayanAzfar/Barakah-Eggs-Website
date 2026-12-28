@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Barakah Eggs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .auth-page-wrap {
+            width: 92%;
+            max-width: 500px;
+            margin: 42px auto 80px auto;
+        }
+        .auth-page-card {
+            background: var(--white);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 32px 28px;
+            box-shadow: 0 10px 30px rgba(8, 13, 34, 0.06);
+        }
+        .auth-eyebrow {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--green-primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+        .auth-page-card h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+        .auth-sub {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .role-picker-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .role-picker-card {
+            border: 2px solid var(--border-light);
+            background: var(--bg-search);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .role-picker-card i {
+            font-size: 20px;
+            color: var(--green-primary);
+            margin-bottom: 6px;
+            display: block;
+        }
+        .role-picker-card[data-role="driver"] i { color: var(--blue-primary); }
+        .role-picker-card strong { display: block; font-size: 13.5px; color: var(--text-dark); }
+        .role-picker-card small { font-size: 11.5px; color: var(--text-light); }
+        .role-picker-card.active[data-role="customer"] {
+            border-color: var(--green-primary);
+            background: var(--green-tint);
+        }
+        .role-picker-card.active[data-role="driver"] {
+            border-color: var(--blue-primary);
+            background: #e7eeff;
+        }
+        .auth-field { margin-bottom: 14px; }
+        .auth-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+        .auth-input-wrap { position: relative; display: flex; align-items: center; }
+        .auth-input-wrap i.left-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--text-subtle);
+            font-size: 14px;
+            pointer-events: none;
+        }
+        .auth-input-wrap input {
+            width: 100%;
+            padding: 12px 42px 12px 40px;
+            border: 1px solid var(--border-input);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-dark);
+            outline: none;
+        }
+        .auth-input-wrap input:focus {
+            border-color: var(--green-primary);
+            box-shadow: 0 0 0 3px rgba(201, 51, 31, 0.12);
+        }
+        .auth-eye-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: var(--text-subtle);
+            cursor: pointer;
+            font-size: 15px;
+            padding: 6px;
+        }
+        .auth-submit {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--white);
+            background: var(--green-primary);
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        .auth-submit.driver-mode { background: var(--blue-primary); }
+        .auth-alert {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        .auth-alert.error { display: block; background: #fdeaea; color: #861303; border: 1px solid #f3c2c2; }
+        .auth-alert.success { display: block; background: #e5f7ec; color: #136c38; border: 1px solid #bfe8ce; }
+        .auth-footer-link {
+            text-align: center;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-light);
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+        .auth-footer-link a { color: var(--green-primary); font-weight: 600; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="auth-page-wrap">
+        <div class="auth-page-card">
+            <span class="auth-eyebrow">Join Barakah Eggs</span>
+            <h1>Create Account <i class="fa-brands fa-pagelines" style="color: var(--green-primary); font-size: 20px;"></i></h1>
+            <p class="auth-sub">One account works across both the Barakah Eggs Website and Mobile App.</p>
+
+            <div class="role-picker-grid" role="radiogroup" aria-label="Account type">
+                <button type="button" class="role-picker-card active" data-role="customer">
+                    <i class="fa-solid fa-store"></i>
+                    <strong>Customer</strong>
+                    <small>Buy bulk eggs</small>
+                </button>
+                <button type="button" class="role-picker-card" data-role="driver">
+                    <i class="fa-solid fa-truck"></i>
+                    <strong>Transporter</strong>
+                    <small>Deliver orders</small>
+                </button>
+            </div>
+
+            <div id="signupAlert" class="auth-alert" role="alert"></div>
+
+            <form id="signupPageForm">
+                <div class="auth-field">
+                    <label for="signupName">Full Name / Business Name</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-regular fa-user left-icon"></i>
+                        <input type="text" id="signupName" placeholder="e.g., Shayan Azfar" autocomplete="name" required>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="signupEmail">Email Address</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-regular fa-envelope left-icon"></i>
+                        <input type="email" id="signupEmail" placeholder="you@business.com" autocomplete="email" required>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="signupPhone">Phone / WhatsApp (Optional)</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-solid fa-phone left-icon"></i>
+                        <input type="tel" id="signupPhone" placeholder="0300 1234567" autocomplete="tel">
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="signupPassword">Password</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-solid fa-lock left-icon"></i>
+                        <input type="password" id="signupPassword" placeholder="At least 6 characters" minlength="6" autocomplete="new-password" required>
+                        <button type="button" class="auth-eye-btn" data-toggle="signupPassword" aria-label="Toggle password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="signupConfirm">Confirm Password</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa-solid fa-lock left-icon"></i>
+                        <input type="password" id="signupConfirm" placeholder="Re-enter password" minlength="6" autocomplete="new-password" required>
+                        <button type="button" class="auth-eye-btn" data-toggle="signupConfirm" aria-label="Toggle confirm password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" id="signupSubmitBtn" class="auth-submit">Create Customer Account &rarr;</button>
+            </form>
+
+            <p class="auth-footer-link">
+                Already have an account? <a id="toLoginLink" href="login.html">Sign In</a>
+            </p>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="layout.js"></script>
+    <script src="script.js"></script>
+    <script>
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            let selectedRole = params.get("role") === "driver" ? "driver" : "customer";
+            const cards = document.querySelectorAll(".role-picker-card");
+            const submitBtn = document.getElementById("signupSubmitBtn");
+            const toLoginLink = document.getElementById("toLoginLink");
+            const alertEl = document.getElementById("signupAlert");
+
+            function showAlert(msg, type) {
+                alertEl.textContent = msg;
+                alertEl.className = `auth-alert ${type}`;
+            }
+
+            function syncRoleUI() {
+                cards.forEach(c => c.classList.toggle("active", c.dataset.role === selectedRole));
+                const isDriver = selectedRole === "driver";
+                submitBtn.className = `auth-submit ${isDriver ? "driver-mode" : ""}`;
+                submitBtn.textContent = isDriver ? "Create Transporter Account →" : "Create Customer Account →";
+                toLoginLink.href = `login.html?role=${selectedRole}`;
+            }
+
+            cards.forEach(c => c.addEventListener("click", () => {
+                selectedRole = c.dataset.role;
+                syncRoleUI();
+            }));
+
+            document.querySelectorAll(".auth-eye-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const input = document.getElementById(btn.dataset.toggle);
+                    const hidden = input.type === "password";
+                    input.type = hidden ? "text" : "password";
+                    btn.innerHTML = hidden
+                        ? '<i class="fa-regular fa-eye-slash"></i>'
+                        : '<i class="fa-regular fa-eye"></i>';
+                });
+            });
+
+            syncRoleUI();
+
+            document.getElementById("signupPageForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                alertEl.className = "auth-alert";
+
+                const name = document.getElementById("signupName").value.trim();
+                const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+                const phone = document.getElementById("signupPhone").value.trim();
+                const password = document.getElementById("signupPassword").value;
+                const confirm = document.getElementById("signupConfirm").value;
+
+                if (password.length < 6) {
+                    showAlert("Password must be at least 6 characters.", "error");
+                    return;
+                }
+                if (password !== confirm) {
+                    showAlert("Passwords do not match.", "error");
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                const orig = submitBtn.textContent;
+                submitBtn.textContent = "Creating account...";
+
+                try {
+                    const res = await fetch("/api/register", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ name, email, phone, password, role: selectedRole })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) {
+                        showAlert(data.error || "Could not create account.", "error");
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = orig;
+                        return;
+                    }
+
+                    localStorage.setItem("loggedUser", JSON.stringify(data.user));
+                    if (data.token) localStorage.setItem("barakah_auth_token", data.token);
+
+                    showAlert("Account created! Redirecting...", "success");
+                    const role = data.user.role || selectedRole;
+                    const dest = role === "admin" ? "admin.html" : (role === "driver" ? "driver.html" : "my-account.html");
+                    setTimeout(() => { window.location.href = dest; }, 350);
+                } catch {
+                    showAlert("Server connection error. Please try again.", "error");
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = orig;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

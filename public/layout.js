@@ -134,6 +134,7 @@ function initLayout() {
                 <h3>Customer Service</h3>
                 <ul>
                     <li><a href="track-order.html">Track Order</a></li>
+                    <li><a href="driver.html">Transporter Portal</a></li>
                     <li><a href="return-refund.html">Return &amp; Refund Policy</a></li>
                     <li><a href="terms-conditions.html">Terms &amp; Conditions</a></li>
                     <li><a href="privacy-policy.html">Privacy Policy</a></li>
@@ -255,26 +256,33 @@ function initLayout() {
 
     if (accountBtn && accountDropdown) {
         function renderAccountDropdown() {
-            const user = JSON.parse(localStorage.getItem("loggedUser"));
+            const user = JSON.parse(localStorage.getItem("loggedUser") || "null");
             if (user) {
+                const role = user.isAdmin || user.role === "admin" ? "admin" : (user.role || "customer");
+                const isAdmin = role === "admin";
+                const isDriver = role === "driver" || isAdmin;
                 accountDropdown.innerHTML = `
                     <div style="padding: 12px 16px; border-bottom: 1px solid var(--border-light); margin-bottom: 6px;">
                         <strong style="display: block; color: var(--text-dark); font-size: 14px;">${user.name}</strong>
                         <small style="color: var(--text-muted); font-size: 12px;">${user.email}</small>
+                        <div style="margin-top: 4px;"><span style="font-size: 10px; font-weight: 700; text-transform: uppercase; background: var(--green-tint); color: var(--green-dark); padding: 2px 7px; border-radius: 999px;">${role === "driver" ? "Transporter" : role}</span></div>
                     </div>
                     <a href="my-account.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--text-main); text-decoration: none; font-size: 13.5px;"><i class="fa-regular fa-user"></i> My Account</a>
-                    ${user.isAdmin ? '<a href="admin.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--green-primary); text-decoration: none; font-size: 13.5px; font-weight: 600;"><i class="fa-solid fa-gauge"></i> Admin Dashboard</a>' : ''}
+                    ${isDriver ? '<a href="driver.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--blue-primary); text-decoration: none; font-size: 13.5px; font-weight: 600;"><i class="fa-solid fa-truck"></i> Transporter Dashboard</a>' : ''}
+                    ${isAdmin ? '<a href="admin.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--green-primary); text-decoration: none; font-size: 13.5px; font-weight: 600;"><i class="fa-solid fa-gauge"></i> Admin Dashboard</a>' : ''}
                     <button type="button" id="logoutBtn" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; width: 100%; background: none; border: none; color: #dc2626; text-align: left; font-size: 13.5px; cursor: pointer;"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
                 `;
                 document.getElementById("logoutBtn").addEventListener("click", () => {
                     localStorage.removeItem("loggedUser");
+                    localStorage.removeItem("barakah_auth_token");
                     window.location.href = "main.html";
                 });
             } else {
                 accountDropdown.innerHTML = `
-                    <button type="button" id="openAuthModalBtn" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; width: 100%; background: none; border: none; color: var(--text-dark); text-align: left; font-size: 13.5px; font-weight: 600; cursor: pointer;"><i class="fa-solid fa-right-to-bracket"></i> Sign In / Register</button>
+                    <a href="login.html" style="display: flex; align-items: center; gap: 10px; padding: 11px 16px; color: var(--text-dark); text-decoration: none; font-size: 13.5px; font-weight: 600;"><i class="fa-solid fa-right-to-bracket"></i> Sign In</a>
+                    <a href="signup.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--green-primary); text-decoration: none; font-size: 13.5px; font-weight: 600; border-top: 1px solid var(--border-light);"><i class="fa-solid fa-user-plus"></i> Create Account</a>
+                    <a href="login.html?role=driver" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--blue-primary); text-decoration: none; font-size: 12.5px; font-weight: 600; border-top: 1px solid var(--border-light);"><i class="fa-solid fa-truck"></i> Transporter Login</a>
                 `;
-                document.getElementById("openAuthModalBtn").addEventListener("click", openAuthModal);
             }
         }
 
@@ -385,6 +393,7 @@ function openAuthModal() {
             const result = await res.json();
             if (result.success) {
                 localStorage.setItem("loggedUser", JSON.stringify(result.user));
+                if (result.token) localStorage.setItem("barakah_auth_token", result.token);
                 alert(isRegister ? "Registration successful!" : "Signed in successfully!");
                 window.location.reload();
             } else {

@@ -760,7 +760,7 @@ function initCheckoutSystem() {
 
     const countEl = document.getElementById("checkoutItemsCount");
     const subtotalEl = document.getElementById("checkoutSubtotal");
-    const shippingEl = document.getElementById("checkoutShipping");
+    const shippingEl = document.getElementById("checkoutShipping") || document.getElementById("checkoutDelivery");
     const totalEl = document.getElementById("checkoutTotal");
 
     if (countEl) countEl.textContent = totalCount;
@@ -991,24 +991,19 @@ function initCheckoutSystem() {
             }
 
             try {
+                const token = localStorage.getItem("barakah_auth_token") || "";
+                const headers = { "Content-Type": "application/json" };
+                if (token) headers.Authorization = `Bearer ${token}`;
+
                 const response = await fetch("/api/orders", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers,
                     body: JSON.stringify(orderPayload)
                 });
                 const result = await response.json();
                 if (result.success) {
-                    let realOrderId = result.orderId || result.id;
-                    if (!realOrderId) {
-                        const ordersRes = await fetch("/api/orders");
-                        const allOrders = await ordersRes.json();
-                        if (Array.isArray(allOrders) && allOrders.length > 0) {
-                            realOrderId = allOrders[0]._id;
-                        }
-                    }
-
-                    const generatedId = realOrderId || "FRESH" + Math.floor(100000 + Math.random() * 900000);
-                    showOrderSuccessPopup(generatedId, "Pending");
+                    const realOrderId = result.orderId || result.id || ("FRESH" + Math.floor(100000 + Math.random() * 900000));
+                    showOrderSuccessPopup(realOrderId, "Pending");
 
                     localStorage.removeItem("freshEggsCart");
                     localStorage.removeItem("appliedDiscount");
@@ -1067,7 +1062,10 @@ async function loadCustomerAccountOrders() {
     if (!loggedUser) return;
 
     try {
-        const res = await fetch("/api/orders");
+        const token = localStorage.getItem("barakah_auth_token") || "";
+        const res = await fetch("/api/orders", {
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
         const allOrders = await res.json();
         if (!Array.isArray(allOrders)) return;
 

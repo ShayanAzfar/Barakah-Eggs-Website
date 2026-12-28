@@ -3,45 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Order | Fresh Eggs</title>
+    <title>Track Order | Barakah Eggs</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .track-stepper {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 18px 0 24px 0;
+        }
+        .track-stepper::before {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 24px;
+            right: 24px;
+            height: 3px;
+            background: var(--border-light);
+            z-index: 0;
+        }
+        .track-step {
+            z-index: 1;
+            width: 20%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            text-align: center;
+        }
+        .track-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--white);
+            border: 2px solid var(--border-input);
+            color: var(--text-subtle);
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+        }
+        .track-step.done .track-dot {
+            background: var(--green-primary);
+            border-color: var(--green-primary);
+            color: var(--white);
+        }
+        .track-step.current .track-dot {
+            background: var(--orange-start);
+            border-color: var(--orange-end);
+            color: var(--text-dark);
+            box-shadow: 0 0 0 4px rgba(248, 214, 40, 0.28);
+        }
+        .track-step span {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+        .track-step.done span,
+        .track-step.current span {
+            color: var(--text-dark);
+        }
+    </style>
 </head>
 <body>
 
-    <!-- Shared Header Loads Here -->
     <div id="header-placeholder"></div>
 
     <section class="checkout-page-section">
         <div class="checkout-page-header">
             <span class="section-tag">TRACKING</span>
             <h1>Track your order</h1>
-            <p>Enter your Order ID (or the last 6 characters) below to check real-time delivery status.</p>
+            <p>Enter your 6-character Order ID (or full MongoDB ID) — works identically on both the Website and Mobile App.</p>
         </div>
 
-        <div style="max-width: 680px; margin: 0 auto 40px auto; background: var(--white); padding: 24px; border-radius: 16px; border: 1px solid var(--border-light); box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
-            <div style="display: flex; gap: 10px;">
-                <input type="text" id="trackOrderInput" placeholder="Enter Order ID (e.g. 6B5D8B)" style="flex: 1; padding: 12px 16px; border: 1px solid var(--border-input); border-radius: 10px; font-size: 14px; text-transform: uppercase;">
-                <button type="button" id="trackOrderBtn" class="forest-pill-btn" style="padding: 12px 24px;">Track Order</button>
-            </div>
+        <div style="max-width: 720px; margin: 0 auto 30px auto; background: var(--white); padding: 24px; border-radius: 16px; border: 1px solid var(--border-light); box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <form id="trackOrderForm" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="trackOrderInput" placeholder="Enter Order ID (e.g. 6B5D8B)" style="flex: 1; min-width: 200px; padding: 12px 16px; border: 1px solid var(--border-input); border-radius: 10px; font-size: 14px; text-transform: uppercase;">
+                <button type="submit" id="trackOrderBtn" class="forest-pill-btn" style="padding: 12px 24px;">Track Order</button>
+            </form>
         </div>
 
-        <div id="trackResultContainer" style="max-width: 680px; margin: 0 auto;">
-            <!-- Dynamic Tracking Result Will Appear Here -->
-        </div>
+        <div id="trackResultContainer" style="max-width: 720px; margin: 0 auto;"></div>
     </section>
 
-    <!-- Shared Footer Load Here -->
     <div id="footer-placeholder"></div>
 
     <script src="layout.js"></script>
     <script src="script.js"></script>
     <script>
+        const STEPS = [
+            { label: "Pending", icon: "fa-clock" },
+            { label: "Confirmed", icon: "fa-check" },
+            { label: "Picked Up", icon: "fa-box" },
+            { label: "In Transit", icon: "fa-truck" },
+            { label: "Delivered", icon: "fa-house-circle-check" }
+        ];
+
+        function getStepIndex(status) {
+            const s = String(status || "Pending").toLowerCase();
+            if (s.includes("fulfill") || s.includes("deliver")) return 4;
+            if (s.includes("transit") || s.includes("out for")) return 3;
+            if (s.includes("picked")) return 2;
+            if (s.includes("confirm")) return 1;
+            return 0;
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
-            const trackBtn = document.getElementById("trackOrderBtn");
+            const trackForm = document.getElementById("trackOrderForm");
             const trackInput = document.getElementById("trackOrderInput");
 
-            // Check if URL has ?id=
             const urlParams = new URLSearchParams(window.location.search);
             const queryId = urlParams.get("id");
             if (queryId) {
@@ -49,7 +119,8 @@
                 fetchOrderDetails(queryId);
             }
 
-            trackBtn.addEventListener("click", () => {
+            trackForm.addEventListener("submit", (e) => {
+                e.preventDefault();
                 const id = trackInput.value.trim();
                 if (!id) {
                     alert("Please enter an Order ID.");
@@ -61,14 +132,19 @@
 
         async function fetchOrderDetails(searchId) {
             const container = document.getElementById("trackResultContainer");
-            container.innerHTML = `<p style="text-align: center; color: var(--text-muted); padding: 30px;">Searching order...</p>`;
+            container.innerHTML = `<p style="text-align: center; color: var(--text-muted); padding: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Searching order...</p>`;
 
             try {
-                const res = await fetch("/api/orders");
-                const orders = await res.json();
+                const cleanCode = searchId.replace(/^#/, "").trim().toUpperCase();
+                let matchedOrder = null;
 
-                const cleanSearch = searchId.replace(/^#/, "").toUpperCase();
-                const matchedOrder = orders.find(o => o._id.toUpperCase().includes(cleanSearch));
+                const res = await fetch(`/api/orders/track/${encodeURIComponent(cleanCode)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    matchedOrder = data.order || null;
+                } else if (res.status === 404) {
+                    matchedOrder = null;
+                }
 
                 if (!matchedOrder) {
                     container.innerHTML = `
@@ -81,36 +157,61 @@
                     return;
                 }
 
-                const orderCode = "#" + matchedOrder._id.slice(-6).toUpperCase();
+                const orderCode = matchedOrder.orderCode || ("#" + String(matchedOrder._id).slice(-6).toUpperCase());
+                const status = matchedOrder.status || "Pending";
+                const stepIdx = getStepIndex(status);
+
+                const stepperHtml = STEPS.map((st, idx) => {
+                    const cls = idx < stepIdx ? "done" : (idx === stepIdx ? "current" : "");
+                    return `
+                        <div class="track-step ${cls}">
+                            <div class="track-dot"><i class="fa-solid ${st.icon}"></i></div>
+                            <span>${st.label}</span>
+                        </div>`;
+                }).join("");
+
                 const itemsHtml = (matchedOrder.items || []).map(i => `
                     <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border-light); font-size: 13.5px;">
                         <span>${i.name} (&times; ${i.quantity})</span>
-                        <strong>Rs. ${(i.price * i.quantity).toLocaleString()}</strong>
+                        <strong>Rs. ${(Number(i.price) * Number(i.quantity)).toLocaleString()}</strong>
                     </div>
                 `).join("");
 
+                const codBadge = matchedOrder.codCollected
+                    ? `<span style="background: #e5f7ec; color: #136c38; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;"><i class="fa-solid fa-circle-check"></i> COD Paid (Rs. ${Number(matchedOrder.codAmount || matchedOrder.totalAmount).toLocaleString()})</span>`
+                    : `<span style="background: #fff4d6; color: #8f5b00; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">COD Pending</span>`;
+
                 container.innerHTML = `
                     <div style="background: var(--white); padding: 30px; border-radius: 16px; border: 1px solid var(--border-light); box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 16px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 16px; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
                             <div>
                                 <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">ORDER DETAILS</span>
-                                <h2 style="font-size: 1.3rem; color: var(--text-dark); margin-top: 2px;">Order ${orderCode}</h2>
+                                <h2 style="font-size: 1.4rem; color: var(--text-dark); margin-top: 2px; font-family: monospace;">Order ${orderCode}</h2>
                             </div>
-                            <span style="background: var(--green-tint); color: var(--green-primary); padding: 6px 14px; border-radius: 50px; font-size: 12.5px; font-weight: 700;">${matchedOrder.status || "Pending"}</span>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span style="background: var(--green-tint); color: var(--green-primary); padding: 6px 14px; border-radius: 50px; font-size: 12.5px; font-weight: 700;">${status}</span>
+                                <button type="button" id="copyTrackCodeBtn" class="outline-pill-btn" style="padding: 6px 12px; font-size: 12px;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; font-size: 13.5px; background: var(--bg-body); padding: 16px; border-radius: 12px;">
-                            <div><strong>Customer:</strong> ${matchedOrder.name}</div>
+                        <div class="track-stepper">${stepperHtml}</div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; font-size: 13.5px; background: var(--bg-body); padding: 16px; border-radius: 12px;">
+                            <div><strong>Customer:</strong> ${matchedOrder.name || "—"}</div>
                             <div><strong>Date:</strong> ${new Date(matchedOrder.date).toLocaleDateString()}</div>
-                            <div><strong>Phone:</strong> +92 ${matchedOrder.phone}</div>
-                            <div><strong>City / Area:</strong> ${matchedOrder.city || "Karachi"} - ${matchedOrder.area}</div>
-                            <div style="grid-column: span 2;"><strong>Delivery Address:</strong> ${matchedOrder.address}</div>
+                            <div><strong>Phone:</strong> ${matchedOrder.phone || "—"}</div>
+                            <div><strong>City / Area:</strong> ${matchedOrder.city || "Karachi"} - ${matchedOrder.area || "—"}</div>
+                            <div><strong>Transporter:</strong> ${matchedOrder.assignedDriverName || "Pending Assignment"}</div>
+                            <div><strong>Payment:</strong> ${codBadge}</div>
+                            <div style="grid-column: span 2;"><strong>Delivery Address:</strong> ${matchedOrder.address || "—"}</div>
                         </div>
 
                         <div style="margin-bottom: 20px;">
                             <strong style="display: block; margin-bottom: 8px; font-size: 13.5px; color: var(--text-dark);">Items Ordered:</strong>
-                            <div style="background: var(--bg-body); padding: 12px; border-radius: 12px;">
+                            <div style="background: var(--bg-body); padding: 12px 14px; border-radius: 12px;">
                                 ${itemsHtml}
+                                ${Number(matchedOrder.shipping) >= 0 ? `<div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; color: var(--text-muted);"><span>Shipping</span><strong>${Number(matchedOrder.shipping) === 0 ? 'FREE' : 'Rs. ' + Number(matchedOrder.shipping).toLocaleString()}</strong></div>` : ''}
+                                ${Number(matchedOrder.discount) > 0 ? `<div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; color: #136c38;"><span>Discount</span><strong>- Rs. ${Number(matchedOrder.discount).toLocaleString()}</strong></div>` : ''}
                                 <div style="display: flex; justify-content: space-between; padding-top: 10px; margin-top: 6px; border-top: 2px solid var(--border-light);">
                                     <strong>Total Amount:</strong>
                                     <strong style="color: var(--green-primary);">Rs. ${Number(matchedOrder.totalAmount || 0).toLocaleString()}</strong>
@@ -118,13 +219,20 @@
                             </div>
                         </div>
 
-                        <div style="text-align: center;">
+                        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                            <button type="button" id="refreshTrackBtn" class="outline-pill-btn"><i class="fa-solid fa-rotate"></i> Refresh Status</button>
                             <a href="my-account.html" class="outline-pill-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-user"></i> View All in My Account
                             </a>
                         </div>
                     </div>
                 `;
+
+                document.getElementById("copyTrackCodeBtn").addEventListener("click", () => {
+                    navigator.clipboard?.writeText(orderCode);
+                    alert(`Copied ${orderCode}`);
+                });
+                document.getElementById("refreshTrackBtn").addEventListener("click", () => fetchOrderDetails(orderCode));
             } catch (err) {
                 console.error(err);
                 container.innerHTML = `<p style="text-align: center; color: #d32f2f;">Server connection error while tracking order.</p>`;
