@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const DELIVERY_RATES = require('./delivery-rates');
 
 const app = express();
 app.use(express.json({ limit: '2mb' }));
@@ -615,6 +616,8 @@ app.put('/api/users/me/addresses', requireAuth, async (req, res) => {
 // ==========================================
 // 7. ORDER ENDPOINTS (SHARED WEB + MOBILE)
 // ==========================================
+app.get('/api/delivery', (_req, res) => res.json(DELIVERY_RATES));
+
 // Prices always come from the database, never from the browser or app
 async function priceItems(raw) {
     if (raw.length > 50) return null;
@@ -645,6 +648,14 @@ app.post('/api/orders', async (req, res) => {
         if (rawItems.length === 0) {
             return res.status(400).json({ success: false, error: 'Order must contain at least one item.' });
         }
+        const text = key => String(req.body[key] || '').trim();
+        const rate = DELIVERY_RATES[text('city')];
+        if (!rate || !text('area') || !text('address')) {
+            return res.status(400).json({ success: false, error: 'City, area and written address are required.' });
+        }
+        if (!/^-?\d{1,2}\.\d+,\s*-?\d{1,3}\.\d+$/.test(text('location'))) {
+            return res.status(400).json({ success: false, error: 'Please pin your delivery location.' });
+        }
         const items = await priceItems(rawItems);
         if (!items) {
             return res.status(400).json({ success: false, error: 'An item in your cart is no longer available. Please clear your cart and add it again.' });
@@ -652,7 +663,7 @@ app.post('/api/orders', async (req, res) => {
 
         const coupon = String(req.body.coupon || '').trim().toUpperCase() === 'EGG10' ? 'EGG10' : null;
         const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-        const shipping = subtotal > 1000 ? 0 : 150;
+        const shipping = subtotal > rate.freeAbove ? 0 : (rate.areas[text('area')] ?? rate.fee);
         const tax = 0;
         const discount = coupon ? Math.round(subtotal * 0.10) : 0;
         const totalAmount = subtotal + shipping - discount;

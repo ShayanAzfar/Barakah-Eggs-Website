@@ -955,6 +955,8 @@ function initCheckoutSystem() {
                 address: customerData.address || "",
                 addressLabel: customerData.addressLabel || "Home",
                 location: customerData.location || "",
+                deliveryInstructions: customerData.deliveryInstructions || "",
+                orderNotes: customerData.orderNotes || "",
                 paymentMethod: customerData.paymentMethod || "cod",
                 coupon: typedCoupon || null,
                 items: latestCart,
