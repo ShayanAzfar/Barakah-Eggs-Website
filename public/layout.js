@@ -127,7 +127,7 @@ function initLayout() {
                 <h3>Get in Touch</h3>
                 <ul style="list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted);">
                     <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Branch Address:</strong> FB Area, Near Mukka Chowk.</li>
-                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">WhatsApp:</strong> +92 300 1234567</li>
+                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">WhatsApp:</strong> +92 339 2588206</li>
                     <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Email:</strong> info@barakah.com.pk</li>
                     <li><strong style="color: var(--text-dark);">Customer Support:</strong> 7 Days a Week, 10:00am - 09:00pm</li>
                 </ul>
@@ -162,7 +162,7 @@ function initLayout() {
         </div>
     </footer>
 
-    <a href="https://wa.me/923001234567?text=Hello%20Fresh%20Eggs!" class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">
+    <a href="https://wa.me/923392588206?text=Hello%20Barakah%20Eggs!" class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">
         <i class="fa-brands fa-whatsapp"></i>
     </a>
     `;
