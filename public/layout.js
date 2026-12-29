@@ -2,6 +2,9 @@ document.addEventListener("DOMContentLoaded", () => {
     initLayout();
 });
 
+// Share cart, wishlist and addresses with the mobile app
+document.head.appendChild(Object.assign(document.createElement("script"), { src: "sync.js" }));
+
 // Fallback if DOM is already loaded when script runs
 if (document.readyState === "complete" || document.readyState === "interactive") {
     initLayout();

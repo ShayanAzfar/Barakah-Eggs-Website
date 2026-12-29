@@ -307,7 +307,9 @@
                     localStorage.setItem("loggedUser", JSON.stringify(data.user));
                     if (data.token) localStorage.setItem("barakah_auth_token", data.token);
 
-                    showAlert("Account created! Redirecting...", "success");
+                    const pending = selectedRole === "driver" && data.user.role === "customer";
+                    showAlert(pending ? "Account created! An admin must approve your transporter access. Then sign in again." : "Account created! Redirecting...", "success");
+                    if (pending) return;
                     const role = data.user.role || selectedRole;
                     const dest = role === "admin" ? "admin.html" : (role === "driver" ? "driver.html" : "my-account.html");
                     setTimeout(() => { window.location.href = dest; }, 350);

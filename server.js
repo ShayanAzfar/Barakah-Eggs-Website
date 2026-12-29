@@ -14,9 +14,37 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.set('trust proxy', 1);
+
+// Strip angle brackets from input (blocks stored XSS in admin/driver pages)
+function clean(value) {
+    if (typeof value === 'string') return value.replace(/[<>]/g, '');
+    if (value && typeof value === 'object') {
+        for (const key of Object.keys(value)) {
+            if (!/password/i.test(key)) value[key] = clean(value[key]);
+        }
+    }
+    return value;
+}
+app.use('/api', (req, _res, next) => { if (req.body) clean(req.body); next(); });
+
+// Basic in-memory rate limit (per server instance)
+const hits = new Map();
+const rateLimit = (max, ms = 15 * 60 * 1000) => (req, res, next) => {
+    const key = req.ip + req.baseUrl;
+    const now = Date.now();
+    let h = hits.get(key);
+    if (!h || now > h.reset) { h = { n: 0, reset: now + ms }; hits.set(key, h); }
+    if (++h.n > max) return res.status(429).json({ success: false, error: 'Too many requests. Please try again later.' });
+    next();
+};
+app.use(['/api/login', '/api/register'], rateLimit(20));
+app.use(['/api/contact', '/api/newsletter', '/api/orders/track'], rateLimit(40));
 
 const MONGO_URI = process.env.MONGO_URI;
-const JWT_SECRET = process.env.JWT_SECRET || 'barakah-eggs-dev-jwt-secret-set-JWT_SECRET-in-env';
+// Never fall back to a secret that is visible in the source code
+const JWT_SECRET = process.env.JWT_SECRET
+    || require('crypto').createHash('sha256').update(`jwt:${MONGO_URI || Math.random()}`).digest('hex');
 if (!process.env.JWT_SECRET) {
     console.warn('[WARN] JWT_SECRET is not set in environment variables. Set JWT_SECRET in .env and Vercel before production release.');
 }
@@ -102,8 +130,11 @@ const UserSchema = new mongoose.Schema({
     password: { type: String, required: true },
     phone: { type: String, default: '' },
     role: { type: String, enum: VALID_ROLES, default: 'customer' },
+    driverRequested: { type: Boolean, default: false },
     isAdmin: { type: Boolean, default: false },
     savedAddresses: { type: Array, default: [] },
+    cart: { type: Array, default: [] },
+    wishlist: { type: Array, default: [] },
     date: { type: Date, default: Date.now }
 });
 const User = mongoose.model('User', UserSchema);
@@ -128,6 +159,7 @@ function sanitizeUser(user) {
         phone: user.phone || '',
         role,
         isAdmin: role === 'admin',
+        driverRequested: Boolean(user.driverRequested),
         savedAddresses: Array.isArray(user.savedAddresses) ? user.savedAddresses : [],
         date: user.date
     };
@@ -446,10 +478,13 @@ app.post('/api/register', async (req, res) => {
         const password = String(req.body.password || '');
         const phone = (req.body.phone || '').trim();
 
-        // Only allow customer or driver on public signup (admin granted by existing admin)
+        // Public signup never grants transporter access; an admin approves it
         const requestedRole = String(req.body.role || 'customer').trim().toLowerCase();
         const isAdminEmail = ADMIN_EMAILS.includes(email);
-        const role = isAdminEmail ? 'admin' : (requestedRole === 'driver' ? 'driver' : 'customer');
+        if (isAdminEmail && process.env.ALLOW_ADMIN_SIGNUP !== 'true') {
+            return res.status(403).json({ success: false, error: 'This email is reserved.' });
+        }
+        const role = isAdminEmail ? 'admin' : 'customer';
 
         if (!name || !email || !password) {
             return res.status(400).json({ success: false, error: 'Name, email, and password are required.' });
@@ -470,6 +505,7 @@ app.post('/api/register', async (req, res) => {
             phone,
             password: hashedPassword,
             role,
+            driverRequested: requestedRole === 'driver',
             isAdmin: role === 'admin'
         });
         await newUser.save();
@@ -525,6 +561,36 @@ app.get('/api/users/me', requireAuth, async (req, res) => {
     }
 });
 
+// Cart, wishlist and addresses shared by website and app
+const syncData = user => ({ cart: user.cart, wishlist: user.wishlist, addresses: user.savedAddresses });
+
+app.get('/api/users/me/sync', requireAuth, async (req, res) => {
+    try {
+        res.json(syncData(await User.findById(req.user.id)));
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.put('/api/users/me/sync', requireAuth, async (req, res) => {
+    try {
+        const list = (value, max) => (Array.isArray(value) ? value.slice(0, max) : []);
+        const user = await User.findById(req.user.id);
+        user.cart = list(req.body.cart, 50).filter(i => i && i.id);
+        user.wishlist = list(req.body.wishlist, 100).map(String);
+        user.savedAddresses = list(req.body.addresses, 5).filter(a => a && a.full).map(a => ({
+            label: String(a.label || 'Home').slice(0, 40),
+            city: String(a.city || 'Karachi').slice(0, 60),
+            area: String(a.area || '').slice(0, 80),
+            full: String(a.full).slice(0, 300)
+        }));
+        await user.save();
+        res.json(syncData(user));
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 app.put('/api/users/me/addresses', requireAuth, async (req, res) => {
     try {
         const incoming = Array.isArray(req.body.addresses) ? req.body.addresses : [];
@@ -549,24 +615,47 @@ app.put('/api/users/me/addresses', requireAuth, async (req, res) => {
 // ==========================================
 // 7. ORDER ENDPOINTS (SHARED WEB + MOBILE)
 // ==========================================
+// Prices always come from the database, never from the browser or app
+async function priceItems(raw) {
+    if (raw.length > 50) return null;
+    const slugOf = s => String(s || 'standard').toLowerCase().replace(/[^a-z0-9]/g, '-');
+    const out = [];
+    for (const item of raw) {
+        const [id, ...rest] = String(item.id || '').split('-');
+        const product = mongoose.isValidObjectId(id) ? await Product.findById(id) : null;
+        const slug = rest.join('-');
+        const options = product?.options || [];
+        const opt = slug ? options.find(o => slugOf(o.size) === slug) : options[0];
+        const quantity = Math.floor(Number(item.quantity));
+        if (!product || (slug && !opt) || !(quantity >= 1 && quantity <= 1000)) return null;
+        out.push({
+            id: item.id,
+            name: `${product.name} | ${opt?.fullLabel || opt?.size || 'Standard'}`,
+            price: Number(opt?.price ?? product.price),
+            quantity,
+            image: opt?.image || product.image
+        });
+    }
+    return out;
+}
+
 app.post('/api/orders', async (req, res) => {
     try {
-        const items = Array.isArray(req.body.items) ? req.body.items : [];
-        if (items.length === 0) {
+        const rawItems = Array.isArray(req.body.items) ? req.body.items : [];
+        if (rawItems.length === 0) {
             return res.status(400).json({ success: false, error: 'Order must contain at least one item.' });
         }
+        const items = await priceItems(rawItems);
+        if (!items) {
+            return res.status(400).json({ success: false, error: 'An item in your cart is no longer available. Please clear your cart and add it again.' });
+        }
 
-        const subtotal = Number.isFinite(Number(req.body.subtotal))
-            ? Number(req.body.subtotal)
-            : items.reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.quantity) || 0), 0);
-        const shipping = Number.isFinite(Number(req.body.shipping))
-            ? Number(req.body.shipping)
-            : (subtotal > 1000 ? 0 : 150);
-        const tax = Number.isFinite(Number(req.body.tax)) ? Number(req.body.tax) : 0;
-        const discount = Number.isFinite(Number(req.body.discount)) ? Number(req.body.discount) : 0;
-        const totalAmount = Number.isFinite(Number(req.body.totalAmount))
-            ? Number(req.body.totalAmount)
-            : Math.max(0, subtotal + shipping + tax - discount);
+        const coupon = String(req.body.coupon || '').trim().toUpperCase() === 'EGG10' ? 'EGG10' : null;
+        const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+        const shipping = subtotal > 1000 ? 0 : 150;
+        const tax = 0;
+        const discount = coupon ? Math.round(subtotal * 0.10) : 0;
+        const totalAmount = subtotal + shipping - discount;
 
         const email = (req.body.email || (req.user && req.user.email) || '').trim().toLowerCase();
         const initialStatus = 'Pending';
@@ -583,7 +672,7 @@ app.post('/api/orders', async (req, res) => {
             deliveryInstructions: (req.body.deliveryInstructions || '').trim(),
             orderNotes: (req.body.orderNotes || '').trim(),
             paymentMethod: (req.body.paymentMethod || 'cod').trim().toLowerCase(),
-            coupon: req.body.coupon || null,
+            coupon,
             location: (req.body.location || '').trim(),
             items,
             subtotal,
@@ -641,27 +730,41 @@ app.post('/api/orders', async (req, res) => {
 app.get('/api/orders/track/:code', async (req, res) => {
     try {
         const cleanSearch = String(req.params.code || '').replace(/^#/, '').trim().toUpperCase();
-        if (!cleanSearch || cleanSearch.length < 4) {
-            return res.status(400).json({ success: false, error: 'Please enter a valid Order ID (at least 4 characters).' });
+        if (!/^([0-9A-F]{6}|[0-9A-F]{24})$/.test(cleanSearch)) {
+            return res.status(400).json({ success: false, error: 'Please enter your 6-character Order ID.' });
         }
 
         let matched = null;
         if (/^[0-9A-F]{24}$/.test(cleanSearch)) {
             matched = await Order.findById(cleanSearch);
         } else {
-            const orders = await Order.find().sort({ date: -1 });
-            matched = orders.find(o => String(o._id).toUpperCase().includes(cleanSearch)) || null;
+            [matched] = await Order.aggregate([
+                { $match: { $expr: { $eq: [{ $substrCP: [{ $toString: '$_id' }, 18, 6] }, cleanSearch.toLowerCase()] } } },
+                { $sort: { date: -1 } },
+                { $limit: 1 }
+            ]);
         }
 
         if (!matched) {
             return res.status(404).json({ success: false, error: `No order found matching "${req.params.code}".` });
         }
 
-        res.json({ success: true, order: serializeOrder(matched) });
+        const { email, userId, location, codCollectedBy, ...publicOrder } = serializeOrder(matched);
+        res.json({ success: true, order: publicOrder });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
 });
+
+// A transporter may not touch another transporter's order
+async function ownOrderOnly(req, res, next) {
+    if (req.user.isAdmin) return next();
+    const order = mongoose.isValidObjectId(req.params.id) ? await Order.findById(req.params.id) : null;
+    if (order?.assignedDriverId && String(order.assignedDriverId) !== req.user.id) {
+        return res.status(403).json({ success: false, error: 'This order is assigned to another transporter.' });
+    }
+    next();
+}
 
 // Role-scoped order listing: admin = all, driver = assigned + unassigned, customer = own orders
 app.get('/api/orders', requireAuth, async (req, res) => {
@@ -687,7 +790,7 @@ app.get('/api/orders', requireAuth, async (req, res) => {
     }
 });
 
-app.put('/api/orders/:id/status', requireRole('driver', 'admin'), async (req, res) => {
+app.put('/api/orders/:id/status', requireRole('driver', 'admin'), ownOrderOnly, async (req, res) => {
     try {
         const { status, note } = req.body;
         if (!status || !String(status).trim()) {
@@ -746,7 +849,7 @@ app.get('/api/driver/orders', requireRole('driver', 'admin'), async (req, res) =
     }
 });
 
-app.put('/api/driver/orders/:id/claim', requireRole('driver', 'admin'), async (req, res) => {
+app.put('/api/driver/orders/:id/claim', requireRole('driver', 'admin'), ownOrderOnly, async (req, res) => {
     try {
         const order = await Order.findById(req.params.id);
         if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
@@ -765,7 +868,7 @@ app.put('/api/driver/orders/:id/claim', requireRole('driver', 'admin'), async (r
     }
 });
 
-app.put('/api/driver/orders/:id/cod', requireRole('driver', 'admin'), async (req, res) => {
+app.put('/api/driver/orders/:id/cod', requireRole('driver', 'admin'), ownOrderOnly, async (req, res) => {
     try {
         const order = await Order.findById(req.params.id);
         if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
