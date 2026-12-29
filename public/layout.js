@@ -127,6 +127,7 @@ function initLayout() {
                 <h3>Get in Touch</h3>
                 <ul style="list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text-muted);">
                     <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Branch Address:</strong> FB Area, Near Mukka Chowk.</li>
+                    <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">WhatsApp:</strong> +92 300 1234567</li>
                     <li style="margin-bottom: 10px;"><strong style="color: var(--text-dark);">Email:</strong> info@barakah.com.pk</li>
                     <li><strong style="color: var(--text-dark);">Customer Support:</strong> 7 Days a Week, 10:00am - 09:00pm</li>
                 </ul>
@@ -160,6 +161,10 @@ function initLayout() {
             <p>&copy; 2026 | Barakah Eggs. All Rights Reserved.</p>
         </div>
     </footer>
+
+    <a href="https://wa.me/923001234567?text=Hello%20Fresh%20Eggs!" class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
     `;
 
     // 3. Inject Header & Footer into placeholders
@@ -308,7 +313,7 @@ function openAuthModal() {
     const overlay = document.createElement("div");
     overlay.id = "authModalOverlay";
     overlay.style.cssText = "position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 99999;";
-    
+
     overlay.innerHTML = `
         <div style="background: white; width: 90%; max-width: 400px; border-radius: 16px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); position: relative;">
             <button type="button" id="closeAuthModal" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-muted);"><i class="fa-solid fa-xmark"></i></button>
