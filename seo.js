@@ -6,7 +6,7 @@ const SITE = (process.env.SITE_URL || 'https://barakah-eggs-website.vercel.app')
 
 // Public pages: [title, description, sitemap priority]. Any other page is set to noindex.
 const PAGES = {
-    '/': ['Barakah Eggs | Farm Fresh Eggs Delivery in Karachi', 'Order Barakah Eggs online: farm fresh eggs in 12 packs, 30 egg trays and wholesale petti for homes and bakeries. Cash on delivery.', '1.0'],
+    '/': ['Barakah Eggs | Farm Fresh Eggs', 'Order Barakah Eggs online: farm fresh eggs in 12 packs, 30 egg trays and wholesale petti for homes and bakeries. Cash on delivery.', '1.0'],
     '/shop.html': ['Buy Eggs Online: Trays & Wholesale Petti | Barakah Eggs', 'Shop Barakah Eggs by size: 12 pack, 30 egg tray and wholesale petti, with delivery and cash on delivery.', '0.9'],
     '/product.html': ['Barakah Eggs Product | Farm Fresh Eggs', 'Farm fresh Barakah eggs in several sizes and pack options.', '0.8'],
     '/about.html': ['About Barakah Eggs', 'Learn about Barakah Eggs, our farms and how we look after quality and hygiene.', '0.6'],
