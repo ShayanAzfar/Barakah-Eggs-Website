@@ -14,6 +14,7 @@ app.use(cors({
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
+require('./seo')(app, () => connectDB().then(() => Product));
 app.use(express.static(path.join(__dirname, 'public')));
 app.set('trust proxy', 1);
 
@@ -247,6 +248,16 @@ function serializeOrder(order) {
     };
 }
 
+// Transporters see customer details only for orders assigned to them
+function forViewer(order, user) {
+    const o = serializeOrder(order);
+    if (user.role === 'driver' && String(o.assignedDriverId || '') !== user.id) {
+        ['userId', 'name', 'phone', 'email', 'address', 'location', 'deliveryInstructions', 'orderNotes', 'statusHistory']
+            .forEach(key => delete o[key]);
+    }
+    return o;
+}
+
 // ==========================================
 // 3. DATABASE SEED & CONNECTION
 // ==========================================
@@ -399,7 +410,8 @@ app.put('/api/products/:id', requireRole('admin'), async (req, res) => {
         if (Array.isArray(options) && options.length > 0) {
             product.options = options.map(opt => ({
                 size: opt.size,
-                fullLabel: opt.fullLabel || opt.size,
+                // the admin form sends only the size, so keep the existing longer label
+                fullLabel: product.options.find(o => o.size === opt.size)?.fullLabel || opt.fullLabel || opt.size,
                 price: Number(opt.price),
                 image: opt.image || image
             }));
@@ -487,6 +499,9 @@ app.post('/api/register', async (req, res) => {
         }
         const role = isAdminEmail ? 'admin' : 'customer';
 
+        if (email && !/^[^\s@"'`]+@[^\s@"'`]+\.[^\s@"'`]+$/.test(email)) {
+            return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
+        }
         if (!name || !email || !password) {
             return res.status(400).json({ success: false, error: 'Name, email, and password are required.' });
         }
@@ -760,8 +775,10 @@ app.get('/api/orders/track/:code', async (req, res) => {
             return res.status(404).json({ success: false, error: `No order found matching "${req.params.code}".` });
         }
 
-        const { email, userId, location, codCollectedBy, ...publicOrder } = serializeOrder(matched);
-        res.json({ success: true, order: publicOrder });
+        // Public tracking: progress, items and totals only (no personal details)
+        const full = serializeOrder(matched);
+        const keys = ['_id', 'orderCode', 'status', 'date', 'city', 'items', 'shipping', 'discount', 'totalAmount', 'codCollected', 'codAmount'];
+        res.json({ success: true, order: Object.fromEntries(keys.map(k => [k, full[k]])) });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
@@ -769,13 +786,27 @@ app.get('/api/orders/track/:code', async (req, res) => {
 
 // A transporter may not touch another transporter's order
 async function ownOrderOnly(req, res, next) {
-    if (req.user.isAdmin) return next();
     const order = mongoose.isValidObjectId(req.params.id) ? await Order.findById(req.params.id) : null;
+    if (req.path.endsWith('/cod') && order?.codCollected) {
+        return res.status(400).json({ success: false, error: 'Cash was already collected for this order.' });
+    }
+    if (req.user.isAdmin) return next();
+    if (order?.status === 'Cancelled') {
+        return res.status(400).json({ success: false, error: 'This order was cancelled.' });
+    }
     if (order?.assignedDriverId && String(order.assignedDriverId) !== req.user.id) {
         return res.status(403).json({ success: false, error: 'This order is assigned to another transporter.' });
     }
     next();
 }
+
+// Admins cannot demote or delete their own account (avoids lock-out)
+app.use('/api/admin/users/:id', (req, res, next) => {
+    if (req.user && req.params.id === req.user.id && (req.method === 'DELETE' || /\/(role|admin)$/.test(req.path))) {
+        return res.status(400).json({ success: false, error: 'You cannot change or delete your own admin account.' });
+    }
+    next();
+});
 
 // Role-scoped order listing: admin = all, driver = assigned + unassigned, customer = own orders
 app.get('/api/orders', requireAuth, async (req, res) => {
@@ -795,7 +826,7 @@ app.get('/api/orders', requireAuth, async (req, res) => {
         }
 
         const orders = await Order.find(query).sort({ date: -1 });
-        res.json(orders.map(serializeOrder));
+        res.json(orders.map(o => forViewer(o, req.user)));
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -804,8 +835,9 @@ app.get('/api/orders', requireAuth, async (req, res) => {
 app.put('/api/orders/:id/status', requireRole('driver', 'admin'), ownOrderOnly, async (req, res) => {
     try {
         const { status, note } = req.body;
-        if (!status || !String(status).trim()) {
-            return res.status(400).json({ success: false, error: 'Status is required.' });
+        const allowed = ['Pending', 'Confirmed', 'Picked Up', 'Out for Delivery', 'In Transit', 'Delivered', 'Fulfilled', 'Cancelled'];
+        if (!allowed.includes(status) || (status === 'Cancelled' && !req.user.isAdmin)) {
+            return res.status(400).json({ success: false, error: 'That status is not allowed.' });
         }
 
         const order = await Order.findById(req.params.id);
@@ -853,8 +885,9 @@ app.get('/api/driver/orders', requireRole('driver', 'admin'), async (req, res) =
                     { assignedDriverId: null }
                 ]
             };
+        if (!req.user.isAdmin) query.status = { $ne: 'Cancelled' };
         const orders = await Order.find(query).sort({ date: -1 });
-        res.json(orders.map(serializeOrder));
+        res.json(orders.map(o => forViewer(o, req.user)));
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }

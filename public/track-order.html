@@ -101,6 +101,7 @@
 
         function getStepIndex(status) {
             const s = String(status || "Pending").toLowerCase();
+            if (s.includes("cancel")) return -1;
             if (s.includes("fulfill") || s.includes("deliver")) return 4;
             if (s.includes("transit") || s.includes("out for")) return 3;
             if (s.includes("picked")) return 2;
@@ -141,7 +142,7 @@
                 const res = await fetch(`/api/orders/track/${encodeURIComponent(cleanCode)}`);
                 if (res.ok) {
                     const data = await res.json();
-                    matchedOrder = data.order || null;
+                    matchedOrder = data.order ? escapeDeep(data.order) : null;
                 } else if (res.status === 404) {
                     matchedOrder = null;
                 }
@@ -151,7 +152,7 @@
                         <div style="background: var(--white); padding: 30px; border-radius: 16px; border: 1px solid var(--border-light); text-align: center;">
                             <i class="fa-solid fa-box-open" style="font-size: 36px; color: var(--text-muted); margin-bottom: 12px;"></i>
                             <h3 style="color: var(--text-dark); margin-bottom: 6px;">Order Not Found</h3>
-                            <p style="font-size: 13.5px; color: var(--text-muted);">No order matched ID "${searchId}". Please check your confirmation message or account history.</p>
+                            <p style="font-size: 13.5px; color: var(--text-muted);">No order matched ID "${escapeDeep(searchId)}". Please check your confirmation message or account history.</p>
                         </div>
                     `;
                     return;
@@ -197,13 +198,9 @@
                         <div class="track-stepper">${stepperHtml}</div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; font-size: 13.5px; background: var(--bg-body); padding: 16px; border-radius: 12px;">
-                            <div><strong>Customer:</strong> ${matchedOrder.name || "—"}</div>
                             <div><strong>Date:</strong> ${new Date(matchedOrder.date).toLocaleDateString()}</div>
-                            <div><strong>Phone:</strong> ${matchedOrder.phone || "—"}</div>
-                            <div><strong>City / Area:</strong> ${matchedOrder.city || "Karachi"} - ${matchedOrder.area || "—"}</div>
-                            <div><strong>Transporter:</strong> ${matchedOrder.assignedDriverName || "Pending Assignment"}</div>
+                            <div><strong>City:</strong> ${matchedOrder.city || "Karachi"}</div>
                             <div><strong>Payment:</strong> ${codBadge}</div>
-                            <div style="grid-column: span 2;"><strong>Delivery Address:</strong> ${matchedOrder.address || "—"}</div>
                         </div>
 
                         <div style="margin-bottom: 20px;">

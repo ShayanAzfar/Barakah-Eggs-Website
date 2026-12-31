@@ -287,6 +287,8 @@
                                 <i class="fa-solid fa-phone"></i> ${o.phone || "—"} &nbsp;|&nbsp;
                                 <i class="fa-solid fa-user-tag"></i> ${o.assignedDriverName ? `Assigned: <strong>${o.assignedDriverName}</strong>` : "<em>Unassigned</em>"}<br>
                                 <i class="fa-solid fa-location-dot" style="color: var(--green-primary);"></i> ${o.city || "Karachi"} - ${o.area || ""} &bull; ${o.address || "—"}
+                                ${o.deliveryInstructions ? `<br><strong>Instructions:</strong> ${o.deliveryInstructions}` : ""}
+                                ${o.orderNotes ? `<br><strong>Notes:</strong> ${o.orderNotes}` : ""}
                             </div>
                             <div class="route-items">${itemsHtml || "No line items"}</div>
                             <div class="route-actions">
@@ -323,7 +325,7 @@
                         return;
                     }
                     const data = await res.json();
-                    ordersCache = Array.isArray(data) ? data : [];
+                    ordersCache = Array.isArray(data) ? escapeDeep(data) : [];
 
                     let pending = 0, transit = 0, delivered = 0, codTotal = 0;
                     ordersCache.forEach(o => {
@@ -401,6 +403,7 @@
             document.getElementById("refreshDriverBtn").addEventListener("click", loadOrders);
 
             loadOrders();
+            setInterval(loadOrders, 30000);
         })();
     </script>
 </body>

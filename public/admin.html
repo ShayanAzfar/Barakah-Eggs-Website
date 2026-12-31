@@ -462,6 +462,10 @@
                     ...adminAuthHeaders(withJson),
                     ...(options.headers || {})
                 }
+            }).then(res => {
+                const json = res.json.bind(res);
+                res.json = async () => escapeDeep(await json());
+                return res;
             });
         }
 
@@ -815,6 +819,9 @@
                     <div style="margin-bottom: 16px;">
                         <strong style="display: block; margin-bottom: 4px; color: var(--text-dark);">Delivery Address:</strong>
                         <p style="background: var(--white); padding: 10px; border: 1px solid var(--border-light); border-radius: 8px; margin: 0;">${o.address || "N/A"}</p>
+                        ${o.location ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.location)}" target="_blank" rel="noopener">Open pinned location</a>` : ""}
+                        <div><strong>Delivery instructions:</strong> ${o.deliveryInstructions || "None"}</div>
+                        <div><strong>Order notes:</strong> ${o.orderNotes || "None"}</div>
                     </div>
 
                     <div style="margin-bottom: 20px;">
@@ -881,6 +888,7 @@
                         <button type="button" class="admin-status-btn" data-status="In Transit" style="background: #ff9800; color: white; border: none; padding: 7px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;">In Transit</button>
                         <button type="button" class="admin-status-btn" data-status="Delivered" style="background: #136c38; color: white; border: none; padding: 7px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;">Delivered</button>
                         <button type="button" class="admin-status-btn" data-status="Fulfilled" style="background: var(--green-primary); color: white; border: none; padding: 7px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;">Fulfilled</button>
+                        <button type="button" class="admin-status-btn" data-status="Cancelled" style="background: #666; color: white; border: none; padding: 7px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;">Cancelled</button>
                         <button type="button" class="admin-delete-order-btn" style="background: #d32f2f; color: white; border: none; padding: 7px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-left: auto;">Delete Order</button>
                     </div>
                 </div>
@@ -1033,6 +1041,7 @@
                         <tr>
                             <td>
                                 <strong>${u.name}</strong>
+                                ${u.driverRequested && role === 'customer' ? '<br><span style="font-size:11px; color:#8f5b00; font-weight:700;">Wants transporter access</span>' : ''}
                                 ${role === 'admin' ? '<br><span style="font-size:10px; background:var(--green-tint); color:var(--green-primary); padding:2px 6px; border-radius:4px; font-weight:600;">Admin</span>' : ''}
                             </td>
                             <td>${u.email}</td>

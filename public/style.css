@@ -3210,3 +3210,45 @@ body {
     background: var(--green-tint);
     color: var(--green-primary);
 }
+
+/* ===== Phone layer: fast, thumb-friendly ===== */
+@media (max-width: 768px) {
+    html, body { overflow-x: clip; }
+    body input, body select, body textarea { font-size: 16px !important; max-width: 100%; } /* stops iPhone zoom */
+    body button, body select, .order-now-btn, .shop-add-btn, .forest-pill-btn, .outline-pill-btn { min-height: 44px; }
+    .icon-btn { min-width: 40px; }
+    .city-dropdown-list { left: 50%; transform: translateX(-50%); }
+    .location-pin-box, .save-address-bar, .panel-header-flex { flex-direction: column; align-items: stretch; }
+    .checkout-card, .order-summary-card, body .account-panel-card, body .account-overview-card { padding: 18px 14px; }
+    .checkout-grid-2 > *, .cart-layout-grid > *, .checkout-layout-grid > * { min-width: 0; grid-column: auto !important; }
+    .who-we-are-text h2, .commitment-container h2, .contact-hero-content h1 { font-size: 1.9rem; }
+    .commitment-section, .contact-form-card, .variants-card { padding: 28px 16px; }
+    .whatsapp-float { width: 50px; height: 50px; font-size: 26px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Admin: menu becomes a swipe strip, tables become cards */
+    body .admin-shell { grid-template-columns: minmax(0, 1fr); width: 94%; margin-top: 14px; gap: 12px; }
+    body .admin-sidebar { padding: 10px; min-width: 0; }
+    body .admin-sidebar h3 { display: none; }
+    body .admin-nav { flex-direction: row; overflow-x: auto; }
+    body .admin-nav a { white-space: nowrap; min-height: 44px; margin: 0; }
+    body .admin-card { padding: 16px 12px; }
+    body .admin-table thead { display: none; }
+    body .admin-table, body .admin-table tbody, body .admin-table tr, body .admin-table td { display: block; width: 100%; }
+    body .admin-table tr { border: 1px solid var(--border-light); border-radius: 12px; padding: 8px; margin-bottom: 10px; }
+    body .admin-table td { border: 0; padding: 4px; overflow-wrap: anywhere; }
+    #adminOrdersBody td:nth-child(1) { font-weight: 700; }
+    #adminUsersBody td:nth-child(3)::before { content: "Role: "; }
+    #orderDetailsContent div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 480px) {
+    .nav2 { padding: 8px 12px; }
+    .nav2 .order-now-btn { display: none; }
+    .nav-actions { gap: 4px; }
+    .logo { width: 96px; height: 38px; }
+    .logo img { width: 96px; height: 96px; }
+    .hero-features-grid { grid-template-columns: 1fr 1fr; }
+    .shop-products-grid, .product-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .shop-card-img { height: 140px; padding: 10px; }
+    .product-card { padding: 12px 8px; }
+}

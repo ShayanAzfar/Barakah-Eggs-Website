@@ -302,9 +302,6 @@
 
                     localStorage.setItem("loggedUser", JSON.stringify(data.user));
                     if (data.token) localStorage.setItem("barakah_auth_token", data.token);
-                    if (Array.isArray(data.user.savedAddresses)) {
-                        localStorage.setItem(`savedAddresses_${data.user.email.toLowerCase()}`, JSON.stringify(data.user.savedAddresses));
-                    }
 
                     showAlert("Signed in successfully! Redirecting...", "success");
 

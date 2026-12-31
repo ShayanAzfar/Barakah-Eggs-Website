@@ -1,6 +1,28 @@
+// Inject favicon across all pages immediately
+(function injectFavicon() {
+    if (document.querySelector('link[rel*="icon"]')) return;
+    const icons = [
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+        { rel: "icon", type: "image/png", sizes: "192x192", href: "/favicon-192.png" },
+        { rel: "apple-touch-icon", href: "/favicon-192.png" }
+    ];
+    icons.forEach(attrs => {
+        const link = document.createElement("link");
+        Object.entries(attrs).forEach(([k, v]) => link.setAttribute(k, v));
+        document.head.appendChild(link);
+    });
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
     initLayout();
 });
+
+// Makes stored customer text safe to place inside HTML (admin and transporter pages)
+function escapeDeep(v) {
+    if (typeof v === "string") return v.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    if (v && typeof v === "object") Object.keys(v).forEach(k => { v[k] = escapeDeep(v[k]); });
+    return v;
+}
 
 // Share cart, wishlist and addresses with the mobile app
 document.head.appendChild(Object.assign(document.createElement("script"), { src: "sync.js" }));
