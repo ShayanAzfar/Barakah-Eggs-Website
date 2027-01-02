@@ -70,7 +70,9 @@ module.exports = (app, getProducts) => {
         let url = SITE + route, image = abs('imgs/barakah eggs.png'), extra = '';
         try {
             if (route === '/') {
-                extra = ld({ '@context': 'https://schema.org', '@type': 'Store', name: 'Barakah Eggs', url: `${SITE}/`, image,
+                extra = ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Barakah Eggs',
+                    alternateName: ['Barakah', 'Barakah Farm Fresh Eggs'], url: `${SITE}/` })
+                    + ld({ '@context': 'https://schema.org', '@type': 'Store', name: 'Barakah Eggs', url: `${SITE}/`, image,
                     address: { '@type': 'PostalAddress', addressLocality: 'Karachi', addressCountry: 'PK' } });
             } else if (route === '/shop.html') {
                 extra = (await (await getProducts()).find()).map(p => ld(productLd(p))).join('');
@@ -90,6 +92,7 @@ module.exports = (app, getProducts) => {
         let tags = `<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/favicon-192.png">`;
         if (title) {
             const verify = process.env.GOOGLE_SITE_VERIFICATION;
+            html = html.replace(/<meta\s+(property|name)="(og|twitter):[^>]*>|<script type="application\/ld\+json">[\s\S]*?<\/script>/gi, '');
             html = html.replace(/<title>[\s\S]*?<\/title>|<meta\s+name="description"[^>]*>|<link\s+rel="(canonical|icon|shortcut icon)"[^>]*>/gi, '');
             tags += `<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(url)}">`
                 + `<meta property="og:type" content="website"><meta property="og:site_name" content="Barakah Eggs"><meta property="og:title" content="${esc(title)}">`
